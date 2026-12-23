@@ -78,13 +78,14 @@ def build_site_data():
         {
             "kicker": "履约 × 口碑",
             "stat": f"{reg['review_score']['coef']:.2f}",
-            "unit": "分（调整后评分差）",
-            "title": "迟到不是小事：一单迟到，评分掉 1.7 分",
+            "unit": "分（调整后条件差）",
+            "title": "迟到与评分低 1.69 分相关，但不是因果效应",
             "body": (
                 f"迟到订单平均评分 {delivery['descriptive']['late']['avg_review']:.2f}，准时订单 "
-                f"{delivery['descriptive']['on_time']['avg_review']:.2f}。控制品类、州、价格、运费、承诺时效与月份后，"
+                f"{delivery['descriptive']['on_time']['avg_review']:.2f}。控制品类、客户州与卖家州、是否同州、价格、运费、承诺时效与月份后，"
                 f"迟到仍对应 {reg['review_score']['coef']:.2f} 分（95% CI [{reg['review_score']['ci_low']:.2f}, {reg['review_score']['ci_high']:.2f}]）；"
                 f"1–2 星概率高 {reg['low_review']['coef']*100:.1f} 个百分点。"
+                "该估计仍可能受未观测混杂影响。"
             ),
         },
         {
@@ -105,18 +106,19 @@ def build_site_data():
             "body": (
                 f"在 ≥{cfg['analysis']['min_seller_orders']} 单的 {summary['seller_thresholds']['active_sellers']} 家活跃卖家中，"
                 f"{top_reg_n} 家同时落在“高规模 × 高迟到”象限，贡献活跃卖家 GMV 的 {reg_share*100:.1f}%。"
-                f"它们是最值得先做履约治理的对象，而不是平均用力。"
+                f"它们是优先检查卖家履约的线索，不是因果判定。"
             ),
         },
         {
             "kicker": "风险预警",
             "stat": f"{risk_top20['capture_rate']*100:.1f}%",
             "unit": "迟到单被 top-20% 捕获",
-            "title": "只盯 20% 的订单，能拦住三分之一的迟到",
+            "title": "只查 20% 订单，可以覆盖 34.45% 的迟到单",
             "body": (
                 f"用下单时可得信息训练迟到风险模型：AUC {risk['model']['auc']:.3f}（卖家历史基线 {risk['baseline_seller_history']['auc']:.3f}）。"
-                f"按预测风险排序，top-10% 订单捕获 {risk_top10['capture_rate']*100:.1f}% 迟到单（lift {risk_top10['lift']:.2f}），"
-                f"top-20% 捕获 {risk_top20['capture_rate']*100:.1f}%（lift {risk_top20['lift']:.2f}）。"
+                f"按 0–1 原始排序分排序，top-10% 订单捕获 {risk_top10['capture_rate']*100:.1f}% 迟到单（lift {risk_top10['lift']:.2f}），"
+                f"top-20% 捕获 {risk_top20['capture_rate']*100:.1f}%（lift {risk_top20['lift']:.2f}），"
+                f"但精确率只有 {risk_top20['precision']*100:.1f}%。该排序只适合决定人工先查谁。"
             ),
         },
     ]
@@ -141,7 +143,7 @@ def build_site_data():
     }
     meta = {
         "generatedAt": time.strftime("%Y-%m-%d", time.localtime()),
-        "title": "ShopOps · 电商经营与履约运营驾驶舱",
+        "title": "ShopOps · 电商履约与订单风险分析",
         "stats": {
             "orders": kpi["orders"],
             "items": int(summary["data_quality"]["items_rows"]),
@@ -297,7 +299,8 @@ def build_report_and_site():
     lines.append(
         f"- 迟到订单平均评分 **{d['late']['avg_review']:.2f}**，准时订单 {d['on_time']['avg_review']:.2f}，未调整差 {d['unadjusted_review_diff']:.2f} 分；"
         f"低分率 {d['late']['low_review_rate']*100:.1f}% vs {d['on_time']['low_review_rate']*100:.1f}%。\n"
-        f"- 控制客户州、卖家州、品类、价格、运费、承诺时效、件数、分期数和月份后：迟到与评分 **{reg['review_score']['coef']:.2f} 分**相关"
+        f"- 关联分析样本为 {d['n']:,} 个已签收且字段完整、带评价的订单，其中迟到 {d['late_n']:,} 单（{d['late_share']*100:.2f}%）；与总体迟到率 {kpi['lateRate']*100:.2f}%（{kpi['lateOrders']:,} / {kpi['deliveredOrders']:,}）的分母不同。\n"
+        f"- 控制客户州、卖家州、是否同州、品类、价格、运费、承诺时效、件数、分期数和月份后：迟到与评分 **{reg['review_score']['coef']:.2f} 分**相关"
         f"（95% CI [{reg['review_score']['ci_low']:.2f}, {reg['review_score']['ci_high']:.2f}]，n={reg['review_score']['n']:,}）；"
         f"与 1–2 星概率 **+{reg['low_review']['coef']*100:.1f} 个百分点**相关（95% CI [{reg['low_review']['ci_low']*100:.1f}, {reg['low_review']['ci_high']*100:.1f}]）。\n"
         f"- 倾向得分 10 层分层稳健性：评分差 {psm['review_score']['estimate']:.2f}（95% CI [{psm['review_score']['ci_low']:.2f}, {psm['review_score']['ci_high']:.2f}]），"
@@ -307,13 +310,14 @@ def build_report_and_site():
     lines.append("## 4. 晚到风险模型与运营优先级\n")
     lines.append(
         f"- 训练集：2018-04-01 之前（{risk['split']['train_rows']:,} 单）；时间外测试集：之后（{risk['split']['test_rows']:,} 单，迟到率 {risk['model']['late_rate']*100:.2f}%）。\n"
-        f"- LightGBM：AUC **{risk['model']['auc']:.3f}**、PR-AUC **{risk['model']['pr_auc']:.3f}**；只用卖家历史迟到率的基线：AUC {risk['baseline_seller_history']['auc']:.3f}、PR-AUC {risk['baseline_seller_history']['pr_auc']:.3f}。\n"
-        f"- 只排查预测风险最高的 10% 订单，可捕获 **{top10['capture_rate']*100:.1f}%** 的迟到单（precision {top10['precision']*100:.1f}%，相对整体 lift {top10['lift']:.2f}）；top-20% 捕获 **{top20['capture_rate']*100:.1f}%**（lift {top20['lift']:.2f}）。\n"
-        f"- 风险最高十分位的实际迟到率 {risk['deciles'][0]['actual_late_rate']*100:.1f}%，最低十分位仅 {risk['deciles'][-1]['actual_late_rate']*100:.1f}%：排序具有业务区分度，但绝对精度仍有限（AUC {risk['model']['auc']:.2f}），适合用于“排序优先级”而不是自动承诺。\n"
+        f"- LightGBM：AUC **{risk['model']['auc']:.3f}**、PR-AUC **{risk['model']['pr_auc']:.3f}**；只用卖家历史迟到率的基线：AUC {risk['baseline_seller_history']['auc']:.3f}、PR-AUC {risk['baseline_seller_history']['pr_auc']:.3f}。"
+        f"概率误差方面，模型 Brier **{risk['model']['brier']:.5f}**、log loss **{risk['model']['log_loss']:.5f}**，差于基线的 {risk['baseline_seller_history']['brier']:.5f}、{risk['baseline_seller_history']['log_loss']:.5f}；当前目标是有容量约束的排序，不是校准概率。\n"
+        f"- 只排查原始排序分最高的 10% 订单，可捕获 **{top10['capture_rate']*100:.1f}%** 的迟到单（precision {top10['precision']*100:.1f}%，相对整体 lift {top10['lift']:.2f}）；top-20% 捕获 **{top20['capture_rate']*100:.1f}%**（lift {top20['lift']:.2f}）。\n"
+        f"- 排序分最高十分位的实际迟到率 {risk['deciles'][0]['actual_late_rate']*100:.1f}%，最低十分位仅 {risk['deciles'][-1]['actual_late_rate']*100:.1f}%：排序具有业务区分度，但绝对精度仍有限（AUC {risk['model']['auc']:.2f}），适合用于“排序优先级”而不是自动承诺。\n"
     )
     lines.append("### 运营动作清单（信号 → 动作 → 负责人 → 观察指标）\n")
     lines.append("| 信号 | 动作 | 负责人 | 观察指标 |\n|---|---|---|---|")
-    lines.append("| 订单预测迟到风险进入 top-10% | 发货前人工检查 + 提前通知买家新的预计时效 | 履约运营 / 客服 | 迟到率、CNC 咨询量、取消率 |")
+    lines.append("| 订单原始排序分进入 top-10% | 发货前人工检查 + 提前通知买家新的预计时效 | 履约运营 / 客服 | 迟到率、CNC 咨询量、取消率 |")
     lines.append("| 某卖家连续两周迟到率位于 P75 以上且订单量 ≥ 20 | 与卖家复盘承运商、备货时长与承诺时效，必要时下调承诺 | 商家运营 | 迟到率、低分率、GMV |")
     lines.append("| 某品类迟到率或低分率显著高于整体 | 复核品类运费模板与包装/易损性，调整承诺时长 | 品类运营 | 品类迟到率、评分、退款率 |")
     lines.append("| 迟到订单进入签收后 3 天内 | 自动触发道歉与服务补救（优惠券/退款/换货） | 客服运营 | 1–2 星率、复购率、客服成本 |")
@@ -336,81 +340,88 @@ def build_report_and_site():
     REPORTS.mkdir(parents=True, exist_ok=True)
     (REPORTS / "analysis_report.md").write_text("\n".join(lines), encoding="utf-8")
 
-    # README
     readme = []
-    readme.append("# ShopOps · 电商经营与履约运营驾驶舱\n")
-    readme.append("> 把 9.9 万笔电商订单，变成一张运营行动表。\n")
-    readme.append("- 在线看板：https://qq3505671095-coder.github.io/shopops/")
+    readme.append("# ShopOps · 电商履约与订单风险分析\n")
+    readme.append("> 用 9.9 万笔公开订单，评估“有限人工先查谁”的效果、误差与边界。\n")
+    readme.append("- 在线案例：https://qq3505671095-coder.github.io/shopops/")
+    readme.append("- 一页结论：[DECISION_BRIEF.md](DECISION_BRIEF.md)")
     readme.append("- 代码仓库：https://github.com/qq3505671095-coder/shopops\n")
-    readme.append("## 这是什么\n")
+    readme.append("## 是什么\n")
     readme.append(
-        "基于 Olist 巴西电商公开数据（99,441 笔订单、112,650 条明细、2016–2018），从订单明细重建经营 KPI、品类/卖家结构、首购队列与 RFM，"
-        "用回归 + 倾向得分分层量化“迟到与评价”的关联，再用 LightGBM 做下单时点的迟到风险排序，最后把结论做成可交互看板与运营动作清单。\n"
+        "基于 Olist 巴西电商公开数据（99,441 笔订单、112,650 条明细、2016–2018），从订单明细重建经营指标，"
+        "用回归与倾向得分分层检查迟到和评价的条件关联，再训练只使用下单时点信息的 LightGBM 风险排序模型，"
+        "回答有限人工容量下应该先检查哪些订单。\n"
     )
-    readme.append("## 核心结果\n")
-    readme.append(f"- **经营**：有效 GMV **R$ {kpi['gmv']/1e6:.2f}M**、客单价 R$ {kpi['aov']:.0f}、已签收 {kpi['deliveredOrders']:,} 单、迟到率 **{kpi['lateRate']*100:.2f}%**、平均评分 **{kpi['avgReview']:.2f}**；复购率仅 **{kpi['repeatRate']*100:.2f}%**。\n")
-    readme.append(f"- **履约体验**：迟到订单平均评分 {delivery['descriptive']['late']['avg_review']:.2f} vs 准时 {delivery['descriptive']['on_time']['avg_review']:.2f}；控制品类/州/价格/运费/时效/月份后，迟到对应 **{reg['review_score']['coef']:.2f} 分**（95% CI [{reg['review_score']['ci_low']:.2f}, {reg['review_score']['ci_high']:.2f}]），1–2 星概率 +{reg['low_review']['coef']*100:.1f}pp；倾向分层结果一致（{psm['review_score']['estimate']:.2f} 分）。\n")
-    readme.append(f"- **风险模型**：LightGBM AUC **{risk['model']['auc']:.3f}**、PR-AUC **{risk['model']['pr_auc']:.3f}**，优于“只看卖家历史迟到率”基线（AUC {risk['baseline_seller_history']['auc']:.3f}）；top-10% 高风险订单捕获 **{top10['capture_rate']*100:.1f}%** 迟到单（lift {top10['lift']:.2f}），top-20% 捕获 **{top20['capture_rate']*100:.1f}%**（lift {top20['lift']:.2f}）。\n")
-    readme.append(f"- **卖家治理**：{meta['seller']['quadrants'].get('重点治理（规模大·迟到高）', 0)} 家“高规模 × 高迟到”活跃卖家贡献活跃卖家 GMV 的 {meta['seller']['quadrantGmvShare'].get('重点治理（规模大·迟到高）', 0)*100:.1f}%，是最优先的履约治理对象。\n")
-    readme.append("![ShopOps 看板截图](docs/screenshot.png)\n")
-    readme.append("## 看板功能\n")
+    readme.append("## 不是什么\n")
     readme.append(
-        "- **总览**：GMV/订单/迟到率/评分趋势、四大核心发现。\n"
-        "- **经营结构**：品类与州分布、卖家规模 × 迟到散点、重点治理清单。\n"
-        "- **用户与复购**：首购月队列留存热力图、RFM 分层（并提示低复购现实）。\n"
-        "- **履约与口碑**：迟到 vs 准时评分差、回归与倾向分层估计、品类/州履约体验。\n"
-        "- **风险与行动**：模型对比、top-K 覆盖率、风险十分位、特征重要性与回溯风险清单。\n"
-        "- **口径**：所有指标定义、数据规则与局限。\n"
+        "- 不是企业真实运营项目，没有组织采用、处理动作或干预后收益。\n"
+        "- 不是自动拒单、自动赔付或卖家处罚系统；模型只支持人工排查的优先级。\n"
+        "- 迟到与评价的估计不是因果效应，不能写成“迟到导致评分下降”。\n"
+        "- 不是可外推到中国电商的行业基准：数据来自 2016–2018 年巴西平台，且复购率天然很低。\n"
     )
-    readme.append("## 快速开始\n")
+    readme.append("## 决策与证据\n")
+    readme.append(
+        f"- **决策问题**：给定人工容量，按 0–1 原始排序分决定先检查哪些订单是否比随机排查更有效？"
+        f"时间外测试集上，top-20% 排序分最高订单可以捕获 **{top20['capture_rate']*100:.2f}%** 的迟到单，"
+        f"相对整体迟到率 lift **{top20['lift']:.2f}**。\n"
+        f"- **误差代价**：top-20% 的精确率只有 **{top20['precision']*100:.2f}%**；"
+        "被列为高分段的订单中约 9/10 实际并未迟到。扩大人工投入必须以这个误报率、单次检查成本和可预防损失为依据。\n"
+        f"- **排序能力**：LightGBM 时间外 AUC **{risk['model']['auc']:.3f}**、PR-AUC **{risk['model']['pr_auc']:.3f}**，"
+        f"优于卖家历史迟到率基线（AUC {risk['baseline_seller_history']['auc']:.3f}、PR-AUC {risk['baseline_seller_history']['pr_auc']:.3f}），"
+        f"但 Brier **{risk['model']['brier']:.5f}**、log loss **{risk['model']['log_loss']:.5f}** 差于基线的 "
+        f"{risk['baseline_seller_history']['brier']:.5f}、{risk['baseline_seller_history']['log_loss']:.5f}。模型的目标是有限容量下的排序，不是校准个体概率，只适合作人工分流。\n"
+        f"- **样本口径**：总迟到率为 **{kpi['lateRate']*100:.2f}%**（{kpi['lateOrders']:,} / {kpi['deliveredOrders']:,} 已签收订单）；"
+        f"关联分析仅使用有评价且字段完整的 {delivery['descriptive']['n']:,} 单，迟到 {delivery['descriptive']['late_n']:,} 单（{delivery['descriptive']['late_share']*100:.2f}%）。\n"
+        f"- **体验关联**：控制客户州、卖家州、是否同州、品类、价格、运费、承诺时长、件数、分期和月份后，"
+        f"迟到对应评分 **{reg['review_score']['coef']:.2f} 分**（95% CI "
+        f"[{reg['review_score']['ci_low']:.2f}, {reg['review_score']['ci_high']:.2f}]）、"
+        f"1–2 星概率 **+{reg['low_review']['coef']*100:.1f}pp**；倾向得分分层方向一致。"
+        "这是条件关联，不是因果结论。\n"
+    )
+    readme.append("### 人工容量与效果\n")
+    readme.append("| 排查容量 | 排查单数 | 捕获迟到单 | 捕获占全部迟到单 | 精确率 | Lift |\n|---:|---:|---:|---:|---:|---:|")
+    for row in risk["topk"]:
+        readme.append(
+            f"| top {row['k']*100:.0f}% | {row['selected']:,} | {row['late_captured']:,} | "
+            f"{row['capture_rate']*100:.2f}% | {row['precision']*100:.2f}% | {row['lift']:.2f} |"
+        )
+    readme.append(
+        f"\n### 经营背景\n\n"
+        f"- 有效 GMV **R$ {kpi['gmv']/1e6:.2f}M**、客单价 R$ {kpi['aov']:.0f}、已签收 {kpi['deliveredOrders']:,} 单、"
+        f"迟到率 **{kpi['lateRate']*100:.2f}%**、平均评分 **{kpi['avgReview']:.2f}**；复购率仅 **{kpi['repeatRate']*100:.2f}%**。\n"
+        f"- {meta['seller']['quadrants'].get('重点治理（规模大·迟到高）', 0)} 家“高规模 × 高迟到”活跃卖家贡献活跃卖家 GMV 的 "
+        f"{meta['seller']['quadrantGmvShare'].get('重点治理（规模大·迟到高）', 0)*100:.1f}%，是卖家治理线索，不是订单级风险的替代品。\n"
+    )
+    readme.append("## 快速复现\n")
     readme.append(
         "```powershell\npy -3 -m pip install -r requirements.txt\n"
-        "py -3 -m shopops download      # 从 Hugging Face 固定 revision 下载 8 个 CSV（约 57MB）\n"
-        "py -3 -m shopops build         # 订单主表 + 明细表（Parquet）\n"
-        "py -3 -m shopops analyze       # KPI、队列/RFM、迟到效应、风险模型\n"
-        "py -3 -m shopops sql           # DuckDB staging → marts → 15 条业务查询\n"
-        "py -3 -m shopops report        # 看板 JSON、报告与 README\n"
-        "py -3 -m shopops test\n```\n"
-        "或一条命令：`py -3 -m shopops all`。\n"
+        "py -3 -m shopops all\n```\n\n"
+        "`all` 依次执行 download → build → analyze → sql → report → test。也可以单独运行其中任一命令。"
+        "原始 CSV 由固定 revision 下载，不提交到仓库。\n"
     )
+    readme.append("## 看板与文档\n")
+    readme.append(
+        "- [在线案例](https://qq3505671095-coder.github.io/shopops/)：六个页面，覆盖经营结构、复购、履约关联、风险容量与口径。\n"
+        "- [DECISION_BRIEF.md](DECISION_BRIEF.md)：面向决策的一页结论与边界。\n"
+        "- [GLOSSARY.md](GLOSSARY.md)：有效 GMV、迟到、人工容量、top-K 精确率与捕获等术语。\n"
+        "- [docs/adr/0001-keep-uncalibrated-risk-probabilities.md](docs/adr/0001-keep-uncalibrated-risk-probabilities.md)：为何保留原始 LightGBM 分数。\n"
+        "- [reports/analysis_report.md](reports/analysis_report.md)：完整中文报告、SQL 与数据质量结果。\n"
+    )
+    readme.append("![ShopOps 看板截图](docs/screenshot.png)\n")
     readme.append("## 目录\n")
     readme.append(
         "```text\nshopops/\n├─ config.json\n├─ shopops/                 # download → prepare → analyze → report\n"
-        "├─ sql/                     # 01_staging / 02_marts / 03_queries（15 条可讲解 SQL）\n"
-        "├─ data/processed/          # 聚合 CSV/JSON + 校验产物（Parquet 主表由 build 生成，不入库）\n"
-        "├─ docs/                    # GitHub Pages 静态看板\n├─ reports/                 # 中文分析报告 + SQL 校验结果\n└─ tests/\n```\n"
+        "├─ sql/                     # staging → marts → 15 条业务查询\n"
+        "├─ data/processed/          # 聚合与校验产物；Parquet 主表由 build 生成，不入库\n"
+        "├─ docs/                    # GitHub Pages 静态案例\n├─ reports/                 # 中文分析报告 + SQL 校验结果\n"
+        "├─ tests/                   # 单元测试 + 数据不变量\n└─ GLOSSARY.md / DECISION_BRIEF.md\n```\n"
     )
-    readme.append("## 简历写法（3 条）\n")
-    readme.append(f"- 基于 Olist 99,441 笔订单搭建电商运营分析链路（SQL/Parquet/DuckDB）：重建 GMV、迟到率、复购与卖家分层指标，识别 {meta['seller']['quadrants'].get('重点治理（规模大·迟到高）', 0)} 家高规模高迟到卖家（占活跃卖家 GMV {meta['seller']['quadrantGmvShare'].get('重点治理（规模大·迟到高）', 0)*100:.1f}%）。\n")
-    readme.append(f"- 用 OLS + 倾向得分分层量化履约体验：控制品类/州/价格/运费/时效后，迟到对应评分 {reg['review_score']['coef']:.2f} 分（95% CI [{reg['review_score']['ci_low']:.2f}, {reg['review_score']['ci_high']:.2f}]）、1–2 星概率 +{reg['low_review']['coef']*100:.1f}pp。\n")
-    readme.append(f"- 用下单时点特征构建 LightGBM 迟到风险模型（AUC {risk['model']['auc']:.3f} vs 基线 {risk['baseline_seller_history']['auc']:.3f}），top-20% 高风险订单捕获 {top20['capture_rate']*100:.1f}% 迟到单，并输出运营动作清单与回溯风险清单。\n")
-    readme.append("## 60–90 秒演示稿\n")
+    readme.append("## 数据与许可\n")
     readme.append(
-        "“这个项目来自 Olist 的 9.9 万笔真实电商订单。我先从订单明细重建了 GMV、迟到率、复购和卖家分层这些经营指标；"
-        "然后聚焦一个具体问题：迟到到底值多少钱？控制品类、州、价格、运费、承诺时效和月份之后，迟到订单的评分仍然低约 1.7 分，1–2 星概率高 44 个百分点，倾向分层结果也一致。"
-        "最后我用下单时就能拿到的字段训练迟到风险模型，AUC 0.64，虽然不算高，但 top-20% 的订单能覆盖约三分之一的迟到单——它适合做人工排查的优先级，而不是自动拒单。"
-        "整个项目有离线 SQL、可复现数据和在线看板，报告里也写清楚了观察性数据的边界。”\n"
-    )
-    readme.append("## 面试高频 10 问\n")
-    qa = [
-        ("为什么 GMV 不直接用订单表的总和？", "订单明细可能多件、多运费；GMV 按明细价格 + 运费求和，并排除 canceled / unavailable；订单主表与明细表在测试中对账。"),
-        ("为什么先看迟到率，而不是直接看评分？", "评分混合了商品、价格、预期、物流等多种因素；迟到是运营能直接干预的抓手，且能用承诺时效定义清楚。"),
-        ("迟到效应 1.7 分怎么来的？", "先做描述统计，再用 OLS 控制品类、州、价格、运费、承诺时效、件数、分期和月份，HC1 稳健标准误；再用倾向得分 10 层分层复核。"),
-        ("这是因果结论吗？", "不是。可能存在未观测混杂（如易损商品、买家预期），所以措辞是条件关联；若要做因果，需要随机化或更强的准实验设计。"),
-        ("风险模型为什么用时间切分？", "线上预测是拿过去预测未来；随机切分会把未来信息泄漏进训练。这里训练集在 2018-04-01 之前，测试集在其后。"),
-        ("AUC 0.64 是否太低？", "0.64 属于弱到中等排序能力；在 8% 迟到率、信息有限（只有下单时字段）的场景里，比卖家历史基线 0.55 有提升；top-20% 能捕获 34% 迟到单，且报告明确不建议自动决策。"),
-        ("top-K 覆盖率怎么理解？", "把测试集订单按预测风险从高到低排，只排查前 K% 时，能覆盖全部迟到单的多大比例；同时看 precision 和 lift，避免只看 recall。"),
-        ("为什么复购率只有 3%？", "Olist 是巴西平台型数据，很多买家一次性购买；我们如实报告这个事实，因此没有把复购留存当作核心指标，而把重点放在拉新、履约和卖家治理。"),
-        ("DuckDB SQL 里最能体现能力的一条？", "卖家集中度与累计份额：用窗口函数计算 ROW_NUMBER、累计 GMV 与总 GMV 占比；以及 cohort M1 留存用 CTE 和时间偏移。"),
-        ("数据有什么局限？", "巴西 2016–2018 年、非实验数据、缺 geolocation 精确距离、评论只有星级与文本字段；外部效度有限，所有结论仅作为方法样例。"),
-    ]
-    for i, (question, answer) in enumerate(qa, 1):
-        readme.append(f"{i}. **{question}** {answer}")
-    readme.append("\n## 数据来源与许可\n")
-    readme.append(
-        "- 数据：Olist Brazilian E-Commerce Public Dataset（Kaggle 原始发布），本仓库通过 Hugging Face 镜像 `thxlxooo/olist-brazil-ecommerce-data` 固定 revision 获取：`"
-        + cfg["source"]["revision"]
-        + "`。\n- 许可：CC BY-NC-SA 4.0（上游 Olist 条款），仅作非商业研究/作品展示；原始 CSV 不入库。\n- 交易货币：巴西雷亚尔（R$）。\n"
+        "- 数据：Olist Brazilian E-Commerce Public Dataset，经 Hugging Face 镜像固定 revision："
+        f"`{cfg['source']['revision']}`。\n"
+        "- 许可：CC BY-NC-SA 4.0；原始 CSV 不入库，仅作非商业研究与方法展示。\n"
+        "- 交易货币：巴西雷亚尔（R$）。\n"
     )
     readme.append("---\n作者：林存哲 · 上海对外经贸大学 · 2026\n")
     (ROOT / "README.md").write_text("\n".join(readme), encoding="utf-8")

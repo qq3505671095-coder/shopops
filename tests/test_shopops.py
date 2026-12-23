@@ -19,6 +19,28 @@ class MonthHelperTests(unittest.TestCase):
         self.assertEqual(_month_index("2017-12") + 1, _month_index("2018-01"))
 
 
+class PublicDecisionCopyTests(unittest.TestCase):
+    def test_landing_question_and_sample_scope(self):
+        html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("有限人工，应该先查哪些履约订单？", html)
+        self.assertIn("查看容量与误差", html)
+        self.assertIn("7,826 / 96,470", html)
+        self.assertIn("7,661", html)
+        self.assertIn("95,824", html)
+
+    def test_model_limitations_and_control_wording(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        brief = (ROOT / "DECISION_BRIEF.md").read_text(encoding="utf-8")
+        for text in [readme, brief]:
+            self.assertIn("0.06248", text)
+            self.assertIn("0.24259", text)
+            self.assertIn("0.05813", text)
+            self.assertIn("0.23435", text)
+            self.assertIn("是否同州", text)
+        self.assertIn("不是校准个体概率", readme)
+        self.assertIn("不能解释为个体迟到概率", brief)
+
+
 @unittest.skipUnless((PROCESSED / "orders_master.parquet").exists(), "processed data not built")
 class ShopOpsDataTests(unittest.TestCase):
     @classmethod

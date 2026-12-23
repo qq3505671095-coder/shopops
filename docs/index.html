@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ShopOps · 电商经营与履约运营驾驶舱</title>
-  <meta name="description" content="ShopOps：基于 Olist 99,441 笔真实电商订单的经营、复购、履约体验与迟到风险分析。SQL、漏斗、回归、倾向得分与 LightGBM。">
-  <meta property="og:title" content="ShopOps · 电商经营与履约运营驾驶舱">
-  <meta property="og:description" content="GMV R$15.74M、迟到率 8.11%、迟到订单评分低 1.69 分；top-20% 风险订单捕获 34.5% 迟到单。">
+  <title>ShopOps · 电商履约与订单风险分析</title>
+  <meta name="description" content="ShopOps：用 Olist 99,441 笔订单评估履约风险排序的收益、误差和人工容量边界。">
+  <meta property="og:title" content="ShopOps · 电商履约与订单风险分析">
+  <meta property="og:description" content="有限人工容量下，迟到风险排序能覆盖多少迟到单、会带来多少误报？">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23143a56'/%3E%3Cpath d='M14 24h22l-6-6M50 40H28l6 6' stroke='%23f7f3ea' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/brief.css">
 </head>
 <body id="top">
   <header class="topbar">
@@ -16,7 +17,7 @@
       <a class="brand" href="#top" aria-label="ShopOps 首页">
         <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#143a56"/><path d="M9 16h16l-4-4M31 24H15l4 4" stroke="#f7f3ea" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31" cy="24" r="2.2" fill="#e2642e"/></svg>
         <span class="brand-name">ShopOps</span>
-        <span class="brand-sub">电商运营驾驶舱</span>
+        <span class="brand-sub">履约与订单风险</span>
       </a>
       <nav class="nav" aria-label="主导航">
         <button data-tab="overview" class="active">总览</button>
@@ -31,11 +32,40 @@
   </header>
 
   <main>
-    <section class="hero wrap">
+    <section class="decision-shell">
+      <div class="wrap decision">
+        <div class="decision-main">
+          <p class="decision-code">CASE 02 / E-COMMERCE OPERATIONS</p>
+          <p class="decision-source">Olist 巴西电商 · 99,441 笔订单 · 2016–2018 公开数据</p>
+          <h1>有限人工，应该先查哪些履约订单？</h1>
+          <p class="decision-answer"><span class="answer-label">结论</span>在时间外测试集上，按原始排序分排查前 20% 订单能覆盖 <strong>34.45% 的迟到单</strong>，但精确率只有 <strong>10.37%</strong>。它可以安排人工排查的先后顺序，不足以支持自动拒单；目前也没有证据证明排查后一定能减少迟到。</p>
+          <div class="decision-actions">
+            <button class="btn primary" data-goto="risk">查看容量与误差</button>
+            <button class="btn" data-goto="delivery">查看迟到关联</button>
+            <a href="https://github.com/qq3505671095-coder/shopops/blob/main/DECISION_BRIEF.md" target="_blank" rel="noopener">一页决策简报 ↗</a>
+          </div>
+        </div>
+        <aside class="decision-board">
+          <div class="board-status"><span>证据判断</span><span class="evidence-badge">预测能力适中</span></div>
+          <dl>
+            <div><dt>可以怎么用</dt><dd>明确每天可人工检查多少单后，用风险分决定先查谁，并记录误报。</dd></div>
+            <div><dt>不能怎么用</dt><dd>不能自动惩罚卖家或拒单；被标为高风险的 10 单里，约 9 单并未迟到。</dd></div>
+            <div><dt>下一步验证</dt><dd>做有容量约束的小范围排查，记录动作、成本与结果，而不是继续只优化 AUC。</dd></div>
+          </dl>
+        </aside>
+      </div>
+      <div class="wrap decision-metrics" aria-label="核心证据">
+        <div class="decision-metric"><b>34.45% 捕获</b><small>排序分最高 top-20% 发现的迟到单占全部迟到单；lift 1.72</small></div>
+        <div class="decision-metric"><b>10.37% 精确率</b><small>高风险清单里真正迟到的比例，约束人工投入</small></div>
+        <div class="decision-metric"><b>AUC 0.643</b><small>时间外测试；卖家历史基线为 0.553</small></div>
+      </div>
+      <p class="wrap decision-footnote"><strong>样本口径</strong>：总迟到率为 8.11%（7,826 / 96,470 已签收订单）；关联分析使用有评价且字段完整的 95,824 单，其中迟到 7,661 单（7.99%）。两者分母不同。</p>
+    </section>
+    <section class="hero wrap" hidden aria-hidden="true">
       <div class="hero-copy">
         <div class="eyebrow">Olist E-Commerce · 99,441 Orders · 2016–2018</div>
-        <h1>把 9.9 万笔订单，<br>变成一张 <em>行动表</em>。</h1>
-        <p class="lede">从订单明细重建经营 KPI，沿着“下单 → 承诺 → 签收 → 评价”找到最值得干预的环节：用回归与倾向分层量化迟到代价，再用下单时点信息把迟到风险排成可执行的优先级。</p>
+        <h1>经营背景与服务规模</h1>
+        <p class="lede">从订单明细重建经营指标，检查迟到与评价的条件关联，再用下单时点信息把订单排成人工排查优先级。</p>
         <div class="hero-actions">
           <button class="btn primary" data-goto="overview">看经营总览</button>
           <button class="btn ghost" data-goto="risk">看风险清单</button>
@@ -137,7 +167,7 @@
 
       <div class="pane" id="pane-delivery">
         <div class="two-col">
-          <div class="card"><div class="card-title"><h3>迟到值多少分？</h3><span class="sub">描述差 / 回归调整 / 倾向分层</span></div><div id="effectChart"></div><div id="effectCards" class="pills"></div><p class="small-note" id="deliveryNote"></p></div>
+          <div class="card"><div class="card-title"><h3>迟到与评分相差多少？</h3><span class="sub">条件关联 · 描述差 / 回归调整 / 倾向分层</span></div><div id="effectChart"></div><div id="effectCards" class="pills"></div><p class="small-note" id="deliveryNote"></p></div>
           <div class="card"><div class="card-title"><h3>迟到订单画像</h3><span class="sub">迟到 vs 准时</span></div><div id="deliveryProfile" class="profile-grid"></div></div>
         </div>
         <div class="two-col">
@@ -148,11 +178,11 @@
 
       <div class="pane" id="pane-risk">
         <div class="two-col">
-          <div class="card"><div class="card-title"><h3>模型 vs 简单基线</h3><span class="sub">时间外测试集 · 2018-04 之后</span></div><div id="modelCompare"></div><div id="riskCards" class="pills"></div><p class="small-note">AUC 衡量排序能力；PR-AUC 对低发生率事件更敏感。模型绝对精度有限，定位于“人工排查的优先级排序”，不是自动拒单。</p></div>
-          <div class="card"><div class="card-title"><h3>只排查 top-K，能拦住多少迟到？</h3><span class="sub">测试集 · 按预测风险从高到低</span></div><div id="topkChart"></div><div id="topkTable"></div></div>
+          <div class="card"><div class="card-title"><h3>模型 vs 简单基线</h3><span class="sub">时间外测试集 · 2018-04 之后</span></div><div id="modelCompare"></div><div id="riskCards" class="pills"></div><p class="small-note">AUC 衡量排序能力，模型优于卖家历史基线；Brier 0.0625、log loss 0.2426 则差于基线的 0.0581、0.2344。它优化的是有限容量下的排序，不是概率校准。只用于人工排查优先级，不是自动拒单。</p></div>
+          <div class="card"><div class="card-title"><h3>只排查 top-K，能覆盖多少迟到单？</h3><span class="sub">测试集 · 按 0–1 原始排序分从高到低</span></div><div id="topkChart"></div><div id="topkTable"></div></div>
         </div>
         <div class="two-col">
-          <div class="card"><div class="card-title"><h3>风险十分位：排序有没有区分度</h3><span class="sub">第 1 组 = 预测风险最高</span></div><div id="decileChart"></div></div>
+          <div class="card"><div class="card-title"><h3>风险十分位：排序有没有区分度</h3><span class="sub">第 1 组 = 原始排序分最高</span></div><div id="decileChart"></div></div>
           <div class="card"><div class="card-title"><h3>模型在看什么？</h3><span class="sub">LightGBM gain importance · Top 8</span></div><div id="importanceChart"></div></div>
         </div>
         <div class="card">
@@ -160,9 +190,9 @@
           <div id="actionPlaybook" class="playbook"></div>
         </div>
         <div class="card">
-          <div class="card-title"><h3>回溯风险清单 · 2018-08 风险最高的 20 单</h3><span class="sub" id="watchSub"></span></div>
+          <div class="card-title"><h3>回溯清单 · 2018-08 排序分最高的 20 单</h3><span class="sub" id="watchSub"></span></div>
           <div id="watchlist"></div>
-          <p class="small-note">这是 2018-08 的回溯演示：风险分由模型在未见过的测试期数据上给出；“实际迟到”仅用于核对，不是运营时可见的信息。</p>
+          <p class="small-note">这是 2018-08 的回溯演示。排序列显示 0–1 原始排序分，未作概率校准，不可解释为个体迟到概率；“实际迟到”仅用于核对，不是运营时可见的信息。</p>
         </div>
       </div>
 

@@ -31,6 +31,7 @@ def main(argv=None):
     elif args.command == "test":
         pipeline.run_tests()
     elif args.command == "all":
+        pipeline.download()
         pipeline.build_datasets()
         pipeline.run_analysis()
         pipeline.run_sql()

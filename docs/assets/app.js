@@ -8,8 +8,8 @@ const TABS = {
   overview: { kicker: "OVERVIEW", title: "经营总览", hint: "先看经营基本盘：GMV、迟到、评分与复购。" },
   structure: { kicker: "STRUCTURE", title: "经营结构", hint: "品类、州与卖家：增长来自哪里，体验风险又集中在谁身上。" },
   users: { kicker: "CUSTOMERS", title: "用户与复购", hint: "首购月队列留存与 RFM 分层，并诚实面对低复购的现实。" },
-  delivery: { kicker: "DELIVERY", title: "履约与口碑", hint: "迟到值多少分？用控制变量与倾向分层给出区间估计。" },
-  risk: { kicker: "ACTION", title: "风险与行动", hint: "只盯一部分订单，如何最大化拦住迟到单？" },
+  delivery: { kicker: "DELIVERY", title: "履约与口碑", hint: "迟到与评分相差多少？用控制变量与倾向分层给出条件关联和不确定性。" },
+  risk: { kicker: "ACTION", title: "容量与行动", hint: "有限人工容量下，风险排序能覆盖多少迟到单，又会带来多少误报？" },
   method: { kicker: "METHOD", title: "口径与边界", hint: "每个数字怎么定义、怎么算、不能说明什么。" },
 };
 
@@ -112,8 +112,8 @@ function renderOverview() {
   const top10 = state.risk.topk.find((t) => Math.abs(t.k - 0.10) < 1e-9);
   const top20 = state.risk.topk.find((t) => Math.abs(t.k - 0.20) < 1e-9);
   $("#overviewFacts").innerHTML = `
-    <div class="fact"><div class="n">${num(reg.review_score.coef, 2)}<small>分 / 迟到单</small></div><h4>迟到一单，评分掉 1.7 分</h4><p>控制品类、州、价格、运费、承诺时效、月份等之后仍成立（95% CI ${num(reg.review_score.ci_low, 2)} ~ ${num(reg.review_score.ci_high, 2)}）；1–2 星概率 +${num(reg.low_review.coef * 100, 1)}pp。倾向分层复核：${num(state.delivery.propensityStrata.review_score.estimate, 2)} 分。</p></div>
-    <div class="fact"><div class="n">${pct(top20.capture_rate, 1)}<small>top-20% 捕获</small></div><h4>只盯两成订单，拦住三成迟到</h4><p>模型 AUC ${num(state.risk.model.auc, 3)} vs 卖家历史基线 ${num(state.risk.baseline.auc, 3)}；top-10% 捕获 ${pct(top10.capture_rate, 1)}、lift ${num(top10.lift, 2)}。适合做人工排查优先级，不适合自动拒单。</p></div>
+    <div class="fact"><div class="n">${num(reg.review_score.coef, 2)}<small>分（调整后条件差）</small></div><h4>迟到与评分低 1.69 分相关</h4><p>控制客户州、卖家州、是否同州、品类、价格、运费、承诺时效、件数和月份等之后仍相关（95% CI ${num(reg.review_score.ci_low, 2)} ~ ${num(reg.review_score.ci_high, 2)}）；1–2 星概率 +${num(reg.low_review.coef * 100, 1)}pp。倾向分层复核：${num(state.delivery.propensityStrata.review_score.estimate, 2)} 分。这是条件关联，不是因果效应。</p></div>
+    <div class="fact"><div class="n">${pct(top20.capture_rate, 1)}<small>top-20% 捕获</small></div><h4>排查两成订单，覆盖三成迟到</h4><p>模型 AUC ${num(state.risk.model.auc, 3)} vs 卖家历史基线 ${num(state.risk.baseline.auc, 3)}；top-20% 精确率仅 ${pct(top20.precision, 1)}。适合做人工排查优先级，不适合自动拒单。</p></div>
     <div class="fact"><div class="n">${regN}<small>家 / 占 GMV ${pct(regShare, 1)}</small></div><h4>${regN} 家卖家值得先做履约治理</h4><p>在 ≥20 单的 ${state.sellers.activeCount} 家活跃卖家中，高规模（GMV P75+）且高迟到（迟到率 P75+）的卖家只有 ${regN} 家，却贡献了活跃卖家 GMV 的 ${pct(regShare, 1)}。</p></div>`;
 }
 
@@ -213,7 +213,7 @@ function renderDelivery() {
   const W = 600, H = 224, L = 170, R = 44, T = 24, B = 32;
   const lo = -1.82, hi = -1.52;
   const x = (v) => L + ((v - lo) / (hi - lo)) * (W - L - R);
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="迟到评分效应">`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="迟到与评分的条件关联">`;
   for (let i = 0; i <= 5; i++) { const v = lo + ((hi - lo) * i) / 5; s += `<line x1="${x(v)}" x2="${x(v)}" y1="${T - 6}" y2="${H - B}" class="grid-line"/><text x="${x(v)}" y="${H - B + 16}" text-anchor="middle" class="axis-text">${v.toFixed(2)}</text>`; }
   rows.forEach((r, i) => {
     const yy = T + 26 + i * 48;
@@ -225,12 +225,12 @@ function renderDelivery() {
   s += `<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle" class="axis-title">评分差（分，0 不在图内）</text></svg>`;
   $("#effectChart").innerHTML = s;
   $("#effectCards").innerHTML = `<div class="pill warn"><div class="v">${num(reg.review_score.coef, 2)} 分</div><div class="k">OLS 调整 · 95% CI [${num(reg.review_score.ci_low, 2)}, ${num(reg.review_score.ci_high, 2)}]</div></div><div class="pill"><div class="v">${num(ps.review_score.estimate, 2)} 分</div><div class="k">倾向分层复核 · 95% CI [${num(ps.review_score.ci_low, 2)}, ${num(ps.review_score.ci_high, 2)}]</div></div><div class="pill warn"><div class="v">+${num(reg.low_review.coef * 100, 1)}pp</div><div class="k">1–2 星概率（OLS，n=${int(reg.low_review.n)}）</div></div><div class="pill"><div class="v">+${num(ps.low_review.estimate * 100, 1)}pp</div><div class="k">1–2 星概率（倾向分层）</div></div>`;
-  $("#deliveryNote").textContent = d.note;
+  $("#deliveryNote").textContent = `${d.note} 样本口径：总体迟到率 ${pct(state.meta.kpi.lateRate, 2)}（${int(state.meta.kpi.lateOrders)} / ${int(state.meta.kpi.deliveredOrders)} 已签收订单）；本关联分析样本为 ${int(desc.n)} 单，其中迟到 ${int(desc.late_n)} 单（${pct(desc.late_share, 2)}）。`;
 
   $("#deliveryProfile").innerHTML = `
     <div class="profile"><h4>准时订单 · ${pct(1 - desc.late_share, 1)}</h4><div class="v">${num(desc.on_time.avg_review, 2)}</div><div class="d">平均评分 · ${int(desc.on_time_n)} 单</div><div class="mini"><span>低分率</span><b>${pct(desc.on_time.low_review_rate, 1)}</b></div><div class="mini"><span>平均签收</span><b>${num(desc.on_time.avg_delivery_days, 1)} 天</b></div></div>
     <div class="profile late"><h4>迟到订单 · ${pct(desc.late_share, 1)}</h4><div class="v" style="color:#a23e11">${num(desc.late.avg_review, 2)}</div><div class="d">平均评分 · ${int(desc.late_n)} 单</div><div class="mini"><span>低分率</span><b>${pct(desc.late.low_review_rate, 1)}</b></div><div class="mini"><span>平均签收</span><b>${num(desc.late.avg_delivery_days, 1)} 天</b></div><div class="mini"><span>平均迟到</span><b>${num(desc.late.avg_late_days, 1)} 天</b></div></div>
-    <div class="profile" style="grid-column:1/-1"><h4>一句话</h4><div class="d">迟到订单的评分平均低 ${num(desc.unadjusted_review_diff, 2)} 分，低分率高出 ${num(desc.unadjusted_low_review_diff * 100, 1)} 个百分点；控制 10 类因素后差距只缩小到 ${num(reg.review_score.coef, 2)} 分。</div></div>`;
+    <div class="profile" style="grid-column:1/-1"><h4>一句话</h4><div class="d">迟到订单的评分平均低 ${num(desc.unadjusted_review_diff, 2)} 分，低分率高出 ${num(desc.unadjusted_low_review_diff * 100, 1)} 个百分点；控制 10 类因素后条件差为 ${num(reg.review_score.coef, 2)} 分，不能解释为因果效应。</div></div>`;
 
   const cats = d.byCategory.slice(0, 12);
   const maxLate = Math.max(...cats.map((c) => c.late_rate));
@@ -273,22 +273,21 @@ function renderRisk() {
   });
   sc += `</svg>`;
   $("#topkChart").innerHTML = sc;
-  $("#topkTable").innerHTML = `<div class="table-scroll"><table class="table"><thead><tr><th>排查比例</th><th>排查订单</th><th>捕获迟到</th><th>覆盖率</th><th>precision</th><th>lift</th></tr></thead><tbody>${ks.map((x) => `<tr><td><b>top-${(x.k * 100).toFixed(0)}%</b></td><td>${int(x.selected)}</td><td>${int(x.late_captured)} / ${int(x.total_late)}</td><td><b>${pct(x.capture_rate, 1)}</b></td><td>${pct(x.precision, 1)}</td><td>${num(x.lift, 2)}</td></tr>`).join("")}</tbody></table></div><p class="small-note">top-K 覆盖率 = 在预测风险最高的 K% 订单中发现的迟到单 / 测试集全部迟到单。AUC ${num(r.model.auc, 3)}，属于弱到中等排序能力。</p>`;
+  $("#topkTable").innerHTML = `<div class="table-scroll"><table class="table"><thead><tr><th>排查比例</th><th>排查订单</th><th>捕获迟到</th><th>覆盖率</th><th>precision</th><th>lift</th></tr></thead><tbody>${ks.map((x) => `<tr><td><b>top-${(x.k * 100).toFixed(0)}%</b></td><td>${int(x.selected)}</td><td>${int(x.late_captured)} / ${int(x.total_late)}</td><td><b>${pct(x.capture_rate, 1)}</b></td><td>${pct(x.precision, 1)}</td><td>${num(x.lift, 2)}</td></tr>`).join("")}</tbody></table></div><p class="small-note">top-K 覆盖率 = 在原始排序分最高的 K% 订单中发现的迟到单 / 测试集全部迟到单。排序分范围为 0–1，未经概率校准。AUC ${num(r.model.auc, 3)}，属于弱到中等排序能力。</p>`;
 
   // deciles
   const W3 = 520, H3 = 280, L3 = 46, R3 = 18, T3 = 20, B3 = 38;
-  const dec = r.deciles, maxY = Math.max(...dec.map((x) => Math.max(x.actual_late_rate, x.mean_pred))) * 1.15;
+  const dec = r.deciles, maxY = Math.max(...dec.map((x) => x.actual_late_rate)) * 1.15;
   const bw3 = (W3 - L3 - R3) / dec.length;
   const yd = (v) => H3 - B3 - (v / maxY) * (H3 - T3 - B3);
-  let sd = `<svg viewBox="0 0 ${W3} ${H3}" role="img" aria-label="风险十分位">`;
+  let sd = `<svg viewBox="0 0 ${W3} ${H3}" role="img" aria-label="各风险十分位的实际迟到率">`;
   for (let i = 0; i <= 4; i++) { const v = (maxY * i) / 4; sd += `<line x1="${L3}" x2="${W3 - R3}" y1="${yd(v)}" y2="${yd(v)}" class="grid-line"/><text x="${L3 - 7}" y="${yd(v) + 3}" text-anchor="end" class="axis-text">${(v * 100).toFixed(0)}%</text>`; }
   dec.forEach((x, i) => {
     const xx = L3 + i * bw3 + bw3 * 0.22, hh = H3 - B3 - yd(x.actual_late_rate);
-    sd += `<rect x="${xx}" y="${yd(x.actual_late_rate)}" width="${bw3 * 0.56}" height="${hh}" rx="3" fill="${i === 0 ? "var(--orange)" : "var(--navy-2)"}" data-tip="第 ${x.risk_decile} 组（1 = 最高风险）<br>预测均值 ${pct(x.mean_pred, 1)} · 实际迟到率 ${pct(x.actual_late_rate, 1)}<br>${int(x.orders)} 单 · 迟到 ${int(x.late_orders)} 单"/>`;
+    sd += `<rect x="${xx}" y="${yd(x.actual_late_rate)}" width="${bw3 * 0.56}" height="${hh}" rx="3" fill="${i === 0 ? "var(--orange)" : "var(--navy-2)"}" data-tip="第 ${x.risk_decile} 组（1 = 排序分最高）<br>平均排序分 ${num(x.mean_pred, 3)}（0–1，未校准） · 实际迟到率 ${pct(x.actual_late_rate, 1)}<br>${int(x.orders)} 单 · 迟到 ${int(x.late_orders)} 单"/>`;
     sd += `<text x="${xx + bw3 * 0.28}" y="${H3 - B3 + 16}" text-anchor="middle" class="axis-text">D${x.risk_decile}</text>`;
   });
-  const linePts = dec.map((x, i) => `${L3 + i * bw3 + bw3 / 2},${yd(x.mean_pred)}`).join(" ");
-  sd += `<polyline points="${linePts}" fill="none" stroke="var(--orange)" stroke-width="1.8" stroke-dasharray="4 4"/><text x="${W3 - R3}" y="${T3 + 2}" text-anchor="end" font-size="10.5" fill="var(--muted)">虚线 = 预测均值</text><line x1="${L3}" x2="${W3 - R3}" y1="${H3 - B3}" y2="${H3 - B3}" class="axis-line"/></svg>`;
+  sd += `<line x1="${L3}" x2="${W3 - R3}" y1="${H3 - B3}" y2="${H3 - B3}" class="axis-line"/></svg>`;
   $("#decileChart").innerHTML = sd + `<p class="small-note">最高风险十分位实际迟到率 ${pct(dec[0].actual_late_rate, 1)}，最低十分位 ${pct(dec[dec.length - 1].actual_late_rate, 1)}：排序有区分度，但不是精确概率。</p>`;
 
   // importance
@@ -297,7 +296,7 @@ function renderRisk() {
 
   // playbook
   const plays = [
-    ["信号 01", "预测风险进入 top-10% 的订单", "发货前人工检查；若发现承诺时效不合理，主动通知买家新的预计时效并保留证据。", ["履约运营 / 客服", "迟到率 · 取消率 · 咨询量"]],
+    ["信号 01", "原始排序分进入 top-10% 的订单", "发货前人工检查；若发现承诺时效不合理，主动通知买家新的预计时效并保留证据。", ["履约运营 / 客服", "迟到率 · 取消率 · 咨询量"]],
     ["信号 02", "卖家连续两周迟到率 ≥ P75 且订单 ≥ 20", "与卖家复盘备货、承运商与承诺时效；必要时下调承诺时效或调整搜索加权。", ["商家运营", "卖家迟到率 · 低分率 · GMV"]],
     ["信号 03", "某品类迟到率或低分率显著高于整体", "复核品类运费模板、包装与易损性，调整承诺时长并观察 4 周。", ["品类运营", "品类迟到率 · 评分 · 退款率"]],
     ["信号 04", "模型 AUC 或 top-20% 捕获率连续下滑", "检查特征漂移与数据质量；重新训练并更新阈值。", ["数据运营", "AUC · PR-AUC · 捕获率"]],
@@ -307,7 +306,7 @@ function renderRisk() {
   // watchlist
   const ws = r.watchlistSummary;
   $("#watchSub").textContent = `${ws.month} · ${int(ws.orders)} 单 · 迟到 ${int(ws.late_orders)} 单（${pct(ws.late_rate, 1)}）· top-100 捕获 ${int(ws.top100_late_captured)} 单（${pct(ws.top100_capture_rate, 1)}）`;
-  $("#watchlist").innerHTML = `<div class="table-scroll"><table class="table"><thead><tr><th>订单</th><th>下单日</th><th>客户州</th><th>卖家州</th><th>品类</th><th>GMV</th><th>承诺</th><th>风险分</th><th>实际</th></tr></thead><tbody>${r.watchlist.slice(0, 20).map((w) => `<tr><td>${esc(w.order_id.slice(0, 10))}…</td><td>${w.purchase_date}</td><td>${esc(w.customer_state || "—")}</td><td>${esc(w.seller_state || "—")}</td><td>${esc((w.category || "—").slice(0, 22))}</td><td>${w.gmv == null ? "—" : money(w.gmv)}</td><td>${w.estimated_days == null ? "—" : num(w.estimated_days, 0) + " 天"}</td><td><b style="color:var(--orange)">${pct(w.risk, 1)}</b></td><td>${w.actual_late ? '<span class="tag hot">迟到</span>' : '<span class="tag">准时</span>'}</td></tr>`).join("")}</tbody></table></div>`;
+  $("#watchlist").innerHTML = `<div class="table-scroll"><table class="table"><thead><tr><th>订单</th><th>下单日</th><th>客户州</th><th>卖家州</th><th>品类</th><th>GMV</th><th>承诺</th><th>排序分（0–1）</th><th>实际</th></tr></thead><tbody>${r.watchlist.slice(0, 20).map((w) => `<tr><td>${esc(w.order_id.slice(0, 10))}…</td><td>${w.purchase_date}</td><td>${esc(w.customer_state || "—")}</td><td>${esc(w.seller_state || "—")}</td><td>${esc((w.category || "—").slice(0, 22))}</td><td>${w.gmv == null ? "—" : money(w.gmv)}</td><td>${w.estimated_days == null ? "—" : num(w.estimated_days, 0) + " 天"}</td><td><b style="color:var(--orange)">${num(w.risk, 3)}</b></td><td>${w.actual_late ? '<span class="tag hot">迟到</span>' : '<span class="tag">准时</span>'}</td></tr>`).join("")}</tbody></table></div>`;
 }
 
 /* ---------- method ---------- */
@@ -336,7 +335,7 @@ function renderMethod() {
       </div>
       <div class="method-card"><h4>边界与诚实提示</h4><ul>
         <li>巴西市场、2016–2018 年、平台型卖家数据；不能直接外推到中国电商或当下市场。</li>
-        <li>迟到效应是观察性关联：控制变量与倾向分层能缩小偏差，但无法消除未观测混杂。</li>
+        <li>迟到与评分的估计是条件关联：控制变量与倾向分层能缩小偏差，但无法消除未观测混杂。</li>
         <li>风险模型 AUC ≈ 0.64，只适合排序排查优先级，不能自动拒单/自动赔付。</li>
         <li>复购率天然很低（${pct(k.repeatRate)}）；队列与 RFM 用于描述少量复购客户，不做“高留存”夸大。</li>
         <li>没有 geolocation 距离字段；以客户州/卖家州固定效应与“是否同州”近似控制距离与区域差异。</li>

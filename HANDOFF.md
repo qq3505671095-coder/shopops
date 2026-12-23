@@ -26,7 +26,7 @@ py -3 -m shopops build
 py -3 -m shopops analyze
 py -3 -m shopops sql
 py -3 -m shopops report
-py -3 -m unittest discover -s tests -v
+py -3 -m shopops test
 ```
 
 ## 已知坑
@@ -35,4 +35,10 @@ py -3 -m unittest discover -s tests -v
 - `docs/data/sellers.json` 包含全部活跃卖家（供散点图）；改阈值/象限需同时改 `config.json` 与 `analyze.py` 文案。
 - 看板由 `report.py` 生成 `docs/data/*.json`；图表是原生 JS，无构建步骤。
 - 数据结束于 2018 年，回溯风险清单是 2018-08 的演示，不代表当下业务。
+- 公开叙事以“有限人工先查谁”为主，不再使用“迟到值多少钱”或“能拦住迟到”；报告同时展示 top-K 精确率（top-20% 为 10.37%）和误报代价。
+- 首页决策问题为“有限人工，应该先查哪些履约订单？”；总迟到率 8.11%（7,826/96,470）与关联分析样本迟到占比 7.99%（7,661/95,824）已在页面、README 和简报中分开。
+- 模型排名优于基线不等于概率误差更小：Brier 0.06248 / log loss 0.24259 差于基线 0.05813 / 0.23435。页面显示 0–1 未校准排序分，不显示成 56.8% 一类个体概率。
+- 关联回归控制项包含客户州、卖家州与“是否同州”；文档不再漏写 same_state。
+- 公开术语见 `GLOSSARY.md`，保留原始 LightGBM 分数的原因见 `docs/adr/0001-keep-uncalibrated-risk-probabilities.md`；简历与面试材料放在本地被忽略的 `CAREER_PREP.md`，不进入公开 README。
+- `py -3 -m shopops all` 现包含 `download`（有缓存则跳过）；`py -3 -m shopops test` 已修复 unittest discover 入口。
 
