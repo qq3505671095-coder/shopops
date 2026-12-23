@@ -19,7 +19,7 @@
         <span class="brand-name">ShopOps</span>
         <span class="brand-sub">履约与订单风险</span>
       </a>
-      <div class="topbar-context"><span>Workspaces</span><span>/</span><b>ShopOps</b></div>
+      <div class="topbar-context"><span>Project</span><span>/</span><b>ShopOps</b></div>
       <div class="topbar-actions">
         <button class="cmd-trigger" type="button" aria-label="搜索项目中的真实数据"><span>搜索数据</span><kbd>Ctrl K</kbd></button>
         <a class="gh" href="https://github.com/qq3505671095-coder/shopops" target="_blank" rel="noopener">GitHub ↗</a>
@@ -48,7 +48,6 @@
         </dl>
       </div>
       <div class="side-bottom">
-        <a href="https://github.com/qq3505671095-coder/shopops/blob/main/DECISION_BRIEF.md" target="_blank" rel="noopener">一页决策简报 ↗</a>
         <a href="https://github.com/qq3505671095-coder/shopops/blob/main/README.md" target="_blank" rel="noopener">口径与复现说明 ↗</a>
       </div>
     </aside>
@@ -56,22 +55,21 @@
     <section class="decision-shell">
       <div class="wrap decision">
         <div class="decision-main">
-          <p class="decision-code">CASE 02 / E-COMMERCE OPERATIONS</p>
+          <p class="decision-code">E-COMMERCE / FULFILLMENT OPS</p>
           <p class="decision-source">Olist 巴西电商 · 99,441 笔订单 · 2016–2018 公开数据</p>
           <h1>有限人工，应该先查哪些履约订单？</h1>
           <p class="decision-answer"><span class="answer-label">结论</span>在时间外测试集上，按原始排序分排查前 20% 订单能覆盖 <strong>34.45% 的迟到单</strong>，但精确率只有 <strong>10.37%</strong>。它可以安排人工排查的先后顺序，不足以支持自动拒单；目前也没有证据证明排查后一定能减少迟到。</p>
           <div class="decision-actions">
             <button class="btn primary" data-goto="risk">查看容量与误差</button>
             <button class="btn" data-goto="delivery">查看迟到关联</button>
-            <a href="https://github.com/qq3505671095-coder/shopops/blob/main/DECISION_BRIEF.md" target="_blank" rel="noopener">一页决策简报 ↗</a>
           </div>
         </div>
         <aside class="decision-board">
-          <div class="board-status"><span>证据判断</span><span class="evidence-badge">预测能力适中</span></div>
+          <div class="board-status"><span>数据状态</span><span class="evidence-badge">排序能力适中</span></div>
           <dl>
-            <div><dt>可以怎么用</dt><dd>明确每天可人工检查多少单后，用风险分决定先查谁，并记录误报。</dd></div>
-            <div><dt>不能怎么用</dt><dd>不能自动惩罚卖家或拒单；被标为高风险的 10 单里，约 9 单并未迟到。</dd></div>
-            <div><dt>下一步验证</dt><dd>做有容量约束的小范围排查，记录动作、成本与结果，而不是继续只优化 AUC。</dd></div>
+            <div><dt>适用场景</dt><dd>明确每天可人工检查多少单后，用风险分决定先查谁，并记录误报。</dd></div>
+            <div><dt>使用限制</dt><dd>不能自动惩罚卖家或拒单；被标为高风险的 10 单里，约 9 单并未迟到。</dd></div>
+            <div><dt>待验证</dt><dd>做有容量约束的小范围排查，记录动作、成本与结果，而不是继续只优化 AUC。</dd></div>
           </dl>
         </aside>
       </div>
@@ -148,6 +146,7 @@
     <section class="stats wrap" id="statStrip" aria-label="核心指标"></section>
     <section class="highlights wrap" id="highlights" aria-label="核心发现"></section>
 
+    <section class="wb-explorer wrap" id="wbExplorer" aria-label="搜索项目数据"></section>
     <section class="workspace wrap" id="workspace">
       <div class="section-head">
         <div>
@@ -226,7 +225,7 @@
 
   <footer>
     <div class="foot wrap">
-      <div>ShopOps · 数据：<a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce" target="_blank" rel="noopener">Olist Brazilian E-Commerce Public Dataset</a>（CC BY-NC-SA 4.0 · 非商业作品展示）</div>
+      <div>ShopOps · 数据：<a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce" target="_blank" rel="noopener">Olist Brazilian E-Commerce Public Dataset</a>（CC BY-NC-SA 4.0 · 非商业数据展示）</div>
       <div><a href="https://github.com/qq3505671095-coder/shopops" target="_blank" rel="noopener">源代码与复现说明 ↗</a> &nbsp;·&nbsp; 林存哲 · 2026</div>
     </div>
   </footer>

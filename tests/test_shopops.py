@@ -30,6 +30,10 @@ class PublicDecisionCopyTests(unittest.TestCase):
         search = json.loads((ROOT / "docs" / "data" / "search-index.json").read_text(encoding="utf-8"))
         self.assertGreaterEqual(search["total"], 800)
         self.assertIn("shopops:topic:high-late-sellers", {row["id"] for row in search["records"]})
+        from shopops.search_index import build_records
+        self.assertEqual(len(build_records(ROOT / "docs" / "data")), search["total"])
+        self.assertNotIn("DECISION_BRIEF.md", html)
+        self.assertNotIn("portfolio.github.io", html)
 
     def test_model_limitations_and_control_wording(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")

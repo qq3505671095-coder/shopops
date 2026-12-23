@@ -42,5 +42,5 @@ py -3 -m shopops test
 - 公开术语见 `GLOSSARY.md`，保留原始 LightGBM 分数的原因见 `docs/adr/0001-keep-uncalibrated-risk-probabilities.md`；简历与面试材料放在本地被忽略的 `CAREER_PREP.md`，不进入公开 README。
 - `py -3 -m shopops all` 现包含 `download`（有缓存则跳过）；`py -3 -m shopops test` 已修复 unittest discover 入口。
 - 2026-12-23 工作区视觉/交互：保留 `#overview` 经营总览为默认首屏，桌面改为应用顶栏 + 侧边 Explorer + 分析上下文，移动端改为横向视图导航；加入 KPI 条、`Ctrl/Cmd+K` 快速跳转和独立 `workbench.css` / `workbench.js`。数据 JSON、统计口径、旧 URL 与字段不变；`brief.css` 保留但不再加载。
-- 2026-12-23 数据搜索：`docs/data/search-index.json` 收录 795 家活跃卖家、品类、客户州、回溯订单、风险模型、容量策略、风险特征与专题共 870 条；顶栏“搜索数据”与 `Ctrl/Cmd+K` 可搜卖家 ID、`housewares`、“高迟到卖家”“人工有限先查哪些订单”；结果先展示详情与边界，再进入对应视图。
+- 2026-12-23 数据搜索：`shopops/search_index.py` 在 `report` 时从本项目 `docs/data/*.json` 重建索引（870 条）；主界面常驻数据探索区，顶栏与 `Ctrl/Cmd+K` 聚焦该区域，可搜卖家 ID、`housewares`、“高迟到卖家”“人工有限先查哪些订单”并进入对应视图。公开界面不链接其他项目、作品集入口或 `DECISION_BRIEF.md`。
 

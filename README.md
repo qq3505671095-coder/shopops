@@ -2,8 +2,7 @@
 
 > 用 9.9 万笔公开订单，评估“有限人工先查谁”的效果、误差与边界。
 
-- 在线案例：https://qq3505671095-coder.github.io/shopops/
-- 一页结论：[DECISION_BRIEF.md](DECISION_BRIEF.md)
+- 在线项目：https://qq3505671095-coder.github.io/shopops/
 - 代码仓库：https://github.com/qq3505671095-coder/shopops
 
 ## 是什么
@@ -50,8 +49,7 @@ py -3 -m shopops all
 
 ## 看板与文档
 
-- [在线案例](https://qq3505671095-coder.github.io/shopops/)：六个页面，覆盖经营结构、复购、履约关联、风险容量与口径。
-- [DECISION_BRIEF.md](DECISION_BRIEF.md)：面向决策的一页结论与边界。
+- [在线项目](https://qq3505671095-coder.github.io/shopops/)：六个页面，覆盖经营结构、复购、履约关联、风险容量与口径。
 - [GLOSSARY.md](GLOSSARY.md)：有效 GMV、迟到、人工容量、top-K 精确率与捕获等术语。
 - [docs/adr/0001-keep-uncalibrated-risk-probabilities.md](docs/adr/0001-keep-uncalibrated-risk-probabilities.md)：为何保留原始 LightGBM 分数。
 - [reports/analysis_report.md](reports/analysis_report.md)：完整中文报告、SQL 与数据质量结果。
@@ -66,10 +64,10 @@ shopops/
 ├─ shopops/                 # download → prepare → analyze → report
 ├─ sql/                     # staging → marts → 15 条业务查询
 ├─ data/processed/          # 聚合与校验产物；Parquet 主表由 build 生成，不入库
-├─ docs/                    # GitHub Pages 静态案例
+├─ docs/                    # GitHub Pages 静态看板
 ├─ reports/                 # 中文分析报告 + SQL 校验结果
 ├─ tests/                   # 单元测试 + 数据不变量
-└─ GLOSSARY.md / DECISION_BRIEF.md
+└─ GLOSSARY.md
 ```
 
 ## 数据与许可

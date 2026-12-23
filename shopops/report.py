@@ -259,6 +259,8 @@ def build_site_data():
 
 def build_report_and_site():
     meta, highlights, delivery, risk, summary = build_site_data()
+    from .search_index import write_search_index
+    write_search_index(DOCS / "data")
     cfg = load_config()
     kpi = meta["kpi"]
     reg = delivery["regression"]
@@ -343,8 +345,7 @@ def build_report_and_site():
     readme = []
     readme.append("# ShopOps · 电商履约与订单风险分析\n")
     readme.append("> 用 9.9 万笔公开订单，评估“有限人工先查谁”的效果、误差与边界。\n")
-    readme.append("- 在线案例：https://qq3505671095-coder.github.io/shopops/")
-    readme.append("- 一页结论：[DECISION_BRIEF.md](DECISION_BRIEF.md)")
+    readme.append("- 在线项目：https://qq3505671095-coder.github.io/shopops/")
     readme.append("- 代码仓库：https://github.com/qq3505671095-coder/shopops\n")
     readme.append("## 是什么\n")
     readme.append(
@@ -401,8 +402,7 @@ def build_report_and_site():
     )
     readme.append("## 看板与文档\n")
     readme.append(
-        "- [在线案例](https://qq3505671095-coder.github.io/shopops/)：六个页面，覆盖经营结构、复购、履约关联、风险容量与口径。\n"
-        "- [DECISION_BRIEF.md](DECISION_BRIEF.md)：面向决策的一页结论与边界。\n"
+        "- [在线项目](https://qq3505671095-coder.github.io/shopops/)：六个页面，覆盖经营结构、复购、履约关联、风险容量与口径。\n"
         "- [GLOSSARY.md](GLOSSARY.md)：有效 GMV、迟到、人工容量、top-K 精确率与捕获等术语。\n"
         "- [docs/adr/0001-keep-uncalibrated-risk-probabilities.md](docs/adr/0001-keep-uncalibrated-risk-probabilities.md)：为何保留原始 LightGBM 分数。\n"
         "- [reports/analysis_report.md](reports/analysis_report.md)：完整中文报告、SQL 与数据质量结果。\n"
@@ -413,8 +413,8 @@ def build_report_and_site():
         "```text\nshopops/\n├─ config.json\n├─ shopops/                 # download → prepare → analyze → report\n"
         "├─ sql/                     # staging → marts → 15 条业务查询\n"
         "├─ data/processed/          # 聚合与校验产物；Parquet 主表由 build 生成，不入库\n"
-        "├─ docs/                    # GitHub Pages 静态案例\n├─ reports/                 # 中文分析报告 + SQL 校验结果\n"
-        "├─ tests/                   # 单元测试 + 数据不变量\n└─ GLOSSARY.md / DECISION_BRIEF.md\n```\n"
+        "├─ docs/                    # GitHub Pages 静态看板\n├─ reports/                 # 中文分析报告 + SQL 校验结果\n"
+        "├─ tests/                   # 单元测试 + 数据不变量\n└─ GLOSSARY.md\n```\n"
     )
     readme.append("## 数据与许可\n")
     readme.append(
