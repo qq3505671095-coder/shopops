@@ -9,9 +9,9 @@
   <meta property="og:description" content="有限人工容量下，迟到风险排序能覆盖多少迟到单、会带来多少误报？">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23143a56'/%3E%3Cpath d='M14 24h22l-6-6M50 40H28l6 6' stroke='%23f7f3ea' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="assets/brief.css">
+  <link rel="stylesheet" href="assets/workbench.css">
 </head>
-<body id="top">
+<body id="top" data-app="shopops">
   <header class="topbar">
     <div class="topbar-inner wrap">
       <a class="brand" href="#top" aria-label="ShopOps 首页">
@@ -19,7 +19,18 @@
         <span class="brand-name">ShopOps</span>
         <span class="brand-sub">履约与订单风险</span>
       </a>
-      <nav class="nav" aria-label="主导航">
+      <div class="topbar-context"><span>Workspaces</span><span>/</span><b>ShopOps</b></div>
+      <div class="topbar-actions">
+        <button class="cmd-trigger" type="button" aria-label="快速跳转到分析视图"><span>快速跳转</span><kbd>Ctrl K</kbd></button>
+        <a class="gh" href="https://github.com/qq3505671095-coder/shopops" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wb-shell">
+    <aside class="wb-sidebar" aria-label="分析工作区">
+      <p class="side-label">Explorer</p>
+      <nav class="nav side-nav" aria-label="主导航">
         <button data-tab="overview" class="active">总览</button>
         <button data-tab="structure">经营结构</button>
         <button data-tab="users">用户与复购</button>
@@ -27,10 +38,20 @@
         <button data-tab="risk">风险与行动</button>
         <button data-tab="method">口径说明</button>
       </nav>
-      <a class="gh" href="https://github.com/qq3505671095-coder/shopops" target="_blank" rel="noopener">GitHub ↗</a>
-    </div>
-  </header>
-
+      <div class="side-context">
+        <h4>分析上下文</h4>
+        <dl>
+          <div><dt>数据集</dt><dd>Olist Brazil</dd></div>
+          <div><dt>订单</dt><dd>99,441</dd></div>
+          <div><dt>卖家</dt><dd>3,095</dd></div>
+          <div><dt>区间</dt><dd>2016–2018</dd></div>
+        </dl>
+      </div>
+      <div class="side-bottom">
+        <a href="https://github.com/qq3505671095-coder/shopops/blob/main/DECISION_BRIEF.md" target="_blank" rel="noopener">一页决策简报 ↗</a>
+        <a href="https://github.com/qq3505671095-coder/shopops/blob/main/README.md" target="_blank" rel="noopener">口径与复现说明 ↗</a>
+      </div>
+    </aside>
   <main>
     <section class="decision-shell">
       <div class="wrap decision">
@@ -201,6 +222,7 @@
       </div>
     </section>
   </main>
+  </div>
 
   <footer>
     <div class="foot wrap">
@@ -210,5 +232,6 @@
   </footer>
   <div id="tooltip" class="tooltip" aria-hidden="true"></div>
   <script src="assets/app.js"></script>
+  <script src="assets/workbench.js"></script>
 </body>
 </html>

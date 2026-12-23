@@ -41,4 +41,5 @@ py -3 -m shopops test
 - 关联回归控制项包含客户州、卖家州与“是否同州”；文档不再漏写 same_state。
 - 公开术语见 `GLOSSARY.md`，保留原始 LightGBM 分数的原因见 `docs/adr/0001-keep-uncalibrated-risk-probabilities.md`；简历与面试材料放在本地被忽略的 `CAREER_PREP.md`，不进入公开 README。
 - `py -3 -m shopops all` 现包含 `download`（有缓存则跳过）；`py -3 -m shopops test` 已修复 unittest discover 入口。
+- 2026-12-23 工作区视觉/交互：保留 `#overview` 经营总览为默认首屏，桌面改为应用顶栏 + 侧边 Explorer + 分析上下文，移动端改为横向视图导航；加入 KPI 条、`Ctrl/Cmd+K` 快速跳转和独立 `workbench.css` / `workbench.js`。数据 JSON、统计口径、旧 URL 与字段不变；`brief.css` 保留但不再加载。
 
