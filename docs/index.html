@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShopOps · 电商经营与履约运营驾驶舱</title>
+  <meta name="description" content="ShopOps：基于 Olist 99,441 笔真实电商订单的经营、复购、履约体验与迟到风险分析。SQL、漏斗、回归、倾向得分与 LightGBM。">
+  <meta property="og:title" content="ShopOps · 电商经营与履约运营驾驶舱">
+  <meta property="og:description" content="GMV R$15.74M、迟到率 8.11%、迟到订单评分低 1.69 分；top-20% 风险订单捕获 34.5% 迟到单。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23143a56'/%3E%3Cpath d='M14 24h22l-6-6M50 40H28l6 6' stroke='%23f7f3ea' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body id="top">
+  <header class="topbar">
+    <div class="topbar-inner wrap">
+      <a class="brand" href="#top" aria-label="ShopOps 首页">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#143a56"/><path d="M9 16h16l-4-4M31 24H15l4 4" stroke="#f7f3ea" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31" cy="24" r="2.2" fill="#e2642e"/></svg>
+        <span class="brand-name">ShopOps</span>
+        <span class="brand-sub">电商运营驾驶舱</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <button data-tab="overview" class="active">总览</button>
+        <button data-tab="structure">经营结构</button>
+        <button data-tab="users">用户与复购</button>
+        <button data-tab="delivery">履约与口碑</button>
+        <button data-tab="risk">风险与行动</button>
+        <button data-tab="method">口径说明</button>
+      </nav>
+      <a class="gh" href="https://github.com/qq3505671095-coder/shopops" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <div class="eyebrow">Olist E-Commerce · 99,441 Orders · 2016–2018</div>
+        <h1>把 9.9 万笔订单，<br>变成一张 <em>行动表</em>。</h1>
+        <p class="lede">从订单明细重建经营 KPI，沿着“下单 → 承诺 → 签收 → 评价”找到最值得干预的环节：用回归与倾向分层量化迟到代价，再用下单时点信息把迟到风险排成可执行的优先级。</p>
+        <div class="hero-actions">
+          <button class="btn primary" data-goto="overview">看经营总览</button>
+          <button class="btn ghost" data-goto="risk">看风险清单</button>
+        </div>
+        <div class="hero-foot" id="heroFoot"></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 560 470" role="img">
+          <defs>
+            <linearGradient id="soBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#173f5c"/><stop offset="1" stop-color="#0b2236"/></linearGradient>
+            <linearGradient id="soLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7fb4c9"/><stop offset="0.62" stop-color="#7fb4c9"/><stop offset="0.63" stop-color="#ff9a6a"/><stop offset="1" stop-color="#ff9a6a"/></linearGradient>
+            <filter id="soShadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#03101c" flood-opacity="0.4"/></filter>
+          </defs>
+          <rect width="560" height="470" rx="28" fill="url(#soBg)"/>
+          <text x="24" y="340" font-family="Georgia, serif" font-style="italic" font-size="160" fill="#ffffff" opacity="0.035">OPS</text>
+          <g opacity="0.16" fill="#9bc3d4">
+            <circle cx="44" cy="80" r="1.4"/><circle cx="84" cy="80" r="1.4"/><circle cx="124" cy="80" r="1.4"/><circle cx="164" cy="80" r="1.4"/><circle cx="204" cy="80" r="1.4"/><circle cx="244" cy="80" r="1.4"/><circle cx="284" cy="80" r="1.4"/><circle cx="324" cy="80" r="1.4"/><circle cx="364" cy="80" r="1.4"/><circle cx="404" cy="80" r="1.4"/><circle cx="444" cy="80" r="1.4"/><circle cx="484" cy="80" r="1.4"/><circle cx="524" cy="80" r="1.4"/>
+          </g>
+          <g font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif">
+            <rect x="28" y="24" width="238" height="32" rx="16" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.14"/>
+            <circle cx="46" cy="40" r="4" fill="#ff9a6a"/>
+            <text x="58" y="44" font-size="11.5" fill="#f7f3ea" opacity="0.9">一笔订单的旅程 · 2016–2018</text>
+            <rect x="330" y="24" width="202" height="32" rx="16" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.14"/>
+            <text x="431" y="44" font-size="11.5" fill="#f7f3ea" opacity="0.9" text-anchor="middle">99,441 orders · 3,095 sellers</text>
+          </g>
+          <path d="M64 222 C 120 160, 200 160, 252 222 S 384 284, 496 222" fill="none" stroke="url(#soLine)" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 11"/>
+          <path d="M64 222 C 120 160, 200 160, 252 222 S 384 284, 496 222" fill="none" stroke="url(#soLine)" stroke-width="1.3" opacity="0.5"/>
+          <g filter="url(#soShadow)">
+            <circle cx="64" cy="222" r="16" fill="#0f2e46" stroke="#9bc3d4" stroke-width="2.5"/><circle cx="64" cy="222" r="6" fill="#9bc3d4"/>
+            <circle cx="252" cy="222" r="16" fill="#0f2e46" stroke="#9bc3d4" stroke-width="2.5"/><circle cx="252" cy="222" r="6" fill="#9bc3d4"/>
+            <circle cx="496" cy="222" r="16" fill="#3a1c12" stroke="#ff9a6a" stroke-width="2.5"/><circle cx="496" cy="222" r="6" fill="#ff9a6a"/>
+          </g>
+          <g font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" fill="#f7f3ea">
+            <text x="64" y="270" text-anchor="middle" font-size="11" opacity="0.65">下单</text>
+            <text x="64" y="192" text-anchor="middle" font-size="16" font-weight="700">99,441</text>
+            <text x="158" y="170" text-anchor="middle" font-size="11" opacity="0.65">承诺送达</text>
+            <text x="158" y="190" text-anchor="middle" font-size="15" font-weight="700">23.8 天</text>
+            <text x="252" y="270" text-anchor="middle" font-size="11" opacity="0.65">实际签收</text>
+            <text x="252" y="192" text-anchor="middle" font-size="16" font-weight="700">12.6 天</text>
+            <text x="390" y="164" text-anchor="middle" font-size="11" opacity="0.65">迟到 8.11%</text>
+            <text x="390" y="184" text-anchor="middle" font-size="15" font-weight="700" fill="#ffb493">评分 2.57</text>
+            <text x="496" y="270" text-anchor="middle" font-size="11" opacity="0.65">评价</text>
+            <text x="496" y="192" text-anchor="middle" font-size="16" font-weight="700">4.16 分</text>
+          </g>
+          <g font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif">
+            <rect x="34" y="330" width="232" height="96" rx="16" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.12"/>
+            <text x="52" y="356" font-size="11" fill="#f7f3ea" opacity="0.62">迟到订单 vs 准时订单</text>
+            <text x="52" y="388" font-size="26" font-weight="700" fill="#f7f3ea" font-family="Georgia, serif">−1.69 分</text>
+            <text x="52" y="410" font-size="10.5" fill="#f7f3ea" opacity="0.62">控制 10 类因素后的评分差 · 1–2 星概率 +44pp</text>
+            <rect x="282" y="330" width="250" height="96" rx="16" fill="#e2642e" fill-opacity="0.92"/>
+            <text x="300" y="356" font-size="11" fill="#2a1007" opacity="0.75">迟到风险模型 · 只看下单时信息</text>
+            <text x="300" y="388" font-size="26" font-weight="700" fill="#28120a" font-family="Georgia, serif">34.4%</text>
+            <text x="300" y="410" font-size="10.5" fill="#2a1007" opacity="0.8">top-20% 高风险订单捕获的迟到单占比 · AUC 0.64</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="stats wrap" id="statStrip" aria-label="核心指标"></section>
+    <section class="highlights wrap" id="highlights" aria-label="核心发现"></section>
+
+    <section class="workspace wrap" id="workspace">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow" id="paneKicker">WORKSPACE</div>
+          <h2 id="paneTitle">经营总览</h2>
+        </div>
+        <div class="pane-hint" id="paneHint">从经营基本面到履约体验，再到可以执行的订单风险清单。</div>
+      </div>
+
+      <div class="pane active" id="pane-overview">
+        <div class="overview-grid">
+          <div class="card chart-card"><div class="card-title"><h3>月度 GMV 与迟到率</h3><span class="sub">2016-09 至 2018-10 · 浅色为不完整月</span></div><div id="monthlyChart"></div><div class="legend"><span><i class="sq" style="background:var(--navy2)"></i>GMV（左轴）</span><span><i class="ln" style="background:var(--orange)"></i>迟到率（右轴）</span><span>灰色柱 = 不完整月</span></div></div>
+          <div class="card"><div class="card-title"><h3>订单漏斗</h3><span class="sub">从全部订单到可评价订单</span></div><div id="orderFunnel"></div><div id="reviewPills" class="pills"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><h3>你该先看的三个事实</h3><span class="sub">从数据到行动</span></div>
+          <div id="overviewFacts" class="facts"></div>
+        </div>
+      </div>
+
+      <div class="pane" id="pane-structure">
+        <div class="two-col">
+          <div class="card"><div class="card-title"><h3>品类：谁贡献 GMV，谁在拖后腿</h3><span class="sub">Top 15 + 其他</span></div><div id="categoryChart"></div></div>
+          <div class="card"><div class="card-title"><h3>州：需求集中在哪里</h3><span class="sub">按订单量 · Top 15 + 其他</span></div><div id="stateChart"></div></div>
+        </div>
+        <div class="two-col">
+          <div class="card"><div class="card-title"><h3>卖家规模 × 迟到率</h3><span class="sub">≥20 单活跃卖家 · 气泡大小 = GMV</span></div><div id="sellerScatter"></div><div class="legend" id="sellerLegend"></div></div>
+          <div class="card"><div class="card-title"><h3>重点治理清单</h3><span class="sub">高规模 × 高迟到（Top 10）</span></div><div id="sellerTable"></div><p class="small-note" id="sellerNote"></p></div>
+        </div>
+      </div>
+
+      <div class="pane" id="pane-users">
+        <div class="two-col users-col">
+          <div class="card"><div class="card-title"><h3>首购月队列留存</h3><span class="sub">按首购月分组 · 后续每月的回购客户占比</span></div><div id="cohortHeatmap"></div><p class="small-note">Olist 是低复购市场：整体复购率约 3.12%，留存单元格数值很小是数据事实，不代表计算错误。颜色越深 = 留存越高。</p></div>
+          <div class="card"><div class="card-title"><h3>RFM 分层</h3><span class="sub">R / F / M 各五分位 · 5 = 最好</span></div><div id="rfmTable"></div><p class="small-note">由于绝大多数客户只买一次，F 分主要集中在 1 分；RFM 在这里更多用于识别少量复购客户与高客单新客，而不是做大规模会员运营。</p></div>
+        </div>
+      </div>
+
+      <div class="pane" id="pane-delivery">
+        <div class="two-col">
+          <div class="card"><div class="card-title"><h3>迟到值多少分？</h3><span class="sub">描述差 / 回归调整 / 倾向分层</span></div><div id="effectChart"></div><div id="effectCards" class="pills"></div><p class="small-note" id="deliveryNote"></p></div>
+          <div class="card"><div class="card-title"><h3>迟到订单画像</h3><span class="sub">迟到 vs 准时</span></div><div id="deliveryProfile" class="profile-grid"></div></div>
+        </div>
+        <div class="two-col">
+          <div class="card"><div class="card-title"><h3>品类体验：迟到率 vs 评分</h3><span class="sub">按订单量 Top 12 品类</span></div><div id="catExperience"></div></div>
+          <div class="card"><div class="card-title"><h3>州履约体验</h3><span class="sub">按订单量 Top 12 州</span></div><div id="stateExperience"></div></div>
+        </div>
+      </div>
+
+      <div class="pane" id="pane-risk">
+        <div class="two-col">
+          <div class="card"><div class="card-title"><h3>模型 vs 简单基线</h3><span class="sub">时间外测试集 · 2018-04 之后</span></div><div id="modelCompare"></div><div id="riskCards" class="pills"></div><p class="small-note">AUC 衡量排序能力；PR-AUC 对低发生率事件更敏感。模型绝对精度有限，定位于“人工排查的优先级排序”，不是自动拒单。</p></div>
+          <div class="card"><div class="card-title"><h3>只排查 top-K，能拦住多少迟到？</h3><span class="sub">测试集 · 按预测风险从高到低</span></div><div id="topkChart"></div><div id="topkTable"></div></div>
+        </div>
+        <div class="two-col">
+          <div class="card"><div class="card-title"><h3>风险十分位：排序有没有区分度</h3><span class="sub">第 1 组 = 预测风险最高</span></div><div id="decileChart"></div></div>
+          <div class="card"><div class="card-title"><h3>模型在看什么？</h3><span class="sub">LightGBM gain importance · Top 8</span></div><div id="importanceChart"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><h3>运营动作清单（信号 → 动作 → 负责人 → 观察指标）</h3><span class="sub">把模型输出变成日常动作</span></div>
+          <div id="actionPlaybook" class="playbook"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><h3>回溯风险清单 · 2018-08 风险最高的 20 单</h3><span class="sub" id="watchSub"></span></div>
+          <div id="watchlist"></div>
+          <p class="small-note">这是 2018-08 的回溯演示：风险分由模型在未见过的测试期数据上给出；“实际迟到”仅用于核对，不是运营时可见的信息。</p>
+        </div>
+      </div>
+
+      <div class="pane" id="pane-method">
+        <div id="methodContent"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot wrap">
+      <div>ShopOps · 数据：<a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce" target="_blank" rel="noopener">Olist Brazilian E-Commerce Public Dataset</a>（CC BY-NC-SA 4.0 · 非商业作品展示）</div>
+      <div><a href="https://github.com/qq3505671095-coder/shopops" target="_blank" rel="noopener">源代码与复现说明 ↗</a> &nbsp;·&nbsp; 林存哲 · 2026</div>
+    </div>
+  </footer>
+  <div id="tooltip" class="tooltip" aria-hidden="true"></div>
+  <script src="assets/app.js"></script>
+</body>
+</html>

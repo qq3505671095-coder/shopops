@@ -1,0 +1,10 @@
+data/raw/
+data/processed/*.parquet
+data/processed/risk_test_predictions.csv
+data/processed/*.duckdb
+.tmp/
+__pycache__/
+*.pyc
+.venv/
+*.log
+

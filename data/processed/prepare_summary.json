@@ -1,0 +1,15 @@
+{
+  "orders": 99441,
+  "items": 112650,
+  "customers": 96096,
+  "sellers": 3086,
+  "date_min": "2016-09-04 21:15:00",
+  "date_max": "2018-10-17 17:30:00",
+  "gmv_items": 15843553.24,
+  "gmv_orders_valid": 15735527.03,
+  "delivered_orders": 96470,
+  "late_orders": 7826,
+  "late_rate_delivered": 0.08112,
+  "review_coverage_delivered": 0.9933,
+  "reviews_deduplicated": 98673
+}

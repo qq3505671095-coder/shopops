@@ -1,0 +1,424 @@
+{
+  "monthly_gmv_and_late_rate": {
+    "rows": 25,
+    "columns": [
+      "month",
+      "orders",
+      "gmv",
+      "aov",
+      "late_rate",
+      "avg_review"
+    ],
+    "preview": [
+      {
+        "month": "2016-09",
+        "orders": 4,
+        "gmv": 279.69,
+        "aov": 139.84,
+        "late_rate": 1.0,
+        "avg_review": 1.0
+      },
+      {
+        "month": "2016-10",
+        "orders": 324,
+        "gmv": 51354.52,
+        "aov": 177.08,
+        "late_rate": 0.0113,
+        "avg_review": 4.011
+      },
+      {
+        "month": "2016-12",
+        "orders": 1,
+        "gmv": 19.62,
+        "aov": 19.62,
+        "late_rate": 0.0,
+        "avg_review": 5.0
+      }
+    ]
+  },
+  "top_categories_by_gmv": {
+    "rows": 10,
+    "columns": [
+      "category",
+      "orders",
+      "gmv",
+      "late_rate",
+      "avg_review"
+    ],
+    "preview": [
+      {
+        "category": "health_beauty",
+        "orders": 8613,
+        "gmv": 1412899.75,
+        "late_rate": 0.0899,
+        "avg_review": 4.233
+      },
+      {
+        "category": "watches_gifts",
+        "orders": 5476,
+        "gmv": 1265330.5,
+        "late_rate": 0.0855,
+        "avg_review": 4.123
+      },
+      {
+        "category": "bed_bath_table",
+        "orders": 9184,
+        "gmv": 1226459.39,
+        "late_rate": 0.0881,
+        "avg_review": 4.007
+      }
+    ]
+  },
+  "seller_concentration_top10_share": {
+    "rows": 1,
+    "columns": [
+      "top10_gmv_share",
+      "top1_gmv_share",
+      "sellers"
+    ],
+    "preview": [
+      {
+        "top10_gmv_share": 0.1291,
+        "top1_gmv_share": 0.0159,
+        "sellers": 2959
+      }
+    ]
+  },
+  "seller_quadrant_high_scale_high_late": {
+    "rows": 15,
+    "columns": [
+      "seller_id",
+      "seller_state",
+      "orders",
+      "gmv",
+      "late_rate",
+      "avg_review"
+    ],
+    "preview": [
+      {
+        "seller_id": "4869f7a5dfa277a7dca6462dcf3b52b2",
+        "seller_state": "SP",
+        "orders": 1114,
+        "gmv": 244882.4,
+        "late_rate": 0.1167,
+        "avg_review": 4.17
+      },
+      {
+        "seller_id": "4a3ca9315b744ce9f8e9374361493884",
+        "seller_state": "SP",
+        "orders": 1721,
+        "gmv": 229794.42,
+        "late_rate": 0.1116,
+        "avg_review": 3.881
+      },
+      {
+        "seller_id": "7d13fca15225358621be4086e1eb0964",
+        "seller_state": "SP",
+        "orders": 556,
+        "gmv": 121699.38,
+        "late_rate": 0.1223,
+        "avg_review": 4.045
+      }
+    ]
+  },
+  "late_vs_on_time_review_gap": {
+    "rows": 2,
+    "columns": [
+      "is_late",
+      "orders",
+      "avg_review",
+      "low_review_rate",
+      "avg_delivery_days"
+    ],
+    "preview": [
+      {
+        "is_late": 0.0,
+        "orders": 88163,
+        "avg_review": 4.294,
+        "low_review_rate": 0.0922,
+        "avg_delivery_days": 10.88
+      },
+      {
+        "is_late": 1.0,
+        "orders": 7661,
+        "avg_review": 2.565,
+        "low_review_rate": 0.5405,
+        "avg_delivery_days": 31.38
+      }
+    ]
+  },
+  "late_rate_by_customer_state_top10": {
+    "rows": 10,
+    "columns": [
+      "state",
+      "orders",
+      "gmv",
+      "late_rate",
+      "avg_review",
+      "low_review_rate",
+      "avg_delivery_days"
+    ],
+    "preview": [
+      {
+        "state": "SP",
+        "orders": 40494,
+        "gmv": 5768518.229999912,
+        "late_rate": 0.05894700449449301,
+        "avg_review": 4.245765658371828,
+        "low_review_rate": 0.10686435205880893,
+        "avg_delivery_days": 8.76134264404052
+      },
+      {
+        "state": "RJ",
+        "orders": 12350,
+        "gmv": 2055401.5699999924,
+        "late_rate": 0.13473684210526315,
+        "avg_review": 3.965440995823438,
+        "low_review_rate": 0.1831954794857096,
+        "avg_delivery_days": 15.309392881241537
+      },
+      {
+        "state": "MG",
+        "orders": 11354,
+        "gmv": 1818891.6700000097,
+        "late_rate": 0.056103575832305796,
+        "avg_review": 4.192290651307045,
+        "low_review_rate": 0.11750110766504208,
+        "avg_delivery_days": 12.00862373514965
+      }
+    ]
+  },
+  "repeat_purchase_distribution": {
+    "rows": 9,
+    "columns": [
+      "orders",
+      "customers"
+    ],
+    "preview": [
+      {
+        "orders": 1,
+        "customers": 92102
+      },
+      {
+        "orders": 2,
+        "customers": 2652
+      },
+      {
+        "orders": 3,
+        "customers": 188
+      }
+    ]
+  },
+  "cohort_retention_offset1": {
+    "rows": 23,
+    "columns": [
+      "cohort_month",
+      "retention_m1",
+      "cohort_size"
+    ],
+    "preview": [
+      {
+        "cohort_month": "2016-09",
+        "retention_m1": 0.0,
+        "cohort_size": 2
+      },
+      {
+        "cohort_month": "2016-10",
+        "retention_m1": 0.0,
+        "cohort_size": 290
+      },
+      {
+        "cohort_month": "2016-12",
+        "retention_m1": 1.0,
+        "cohort_size": 1
+      }
+    ]
+  },
+  "top_customers_by_gmv": {
+    "rows": 10,
+    "columns": [
+      "customer_unique_id",
+      "orders",
+      "gmv"
+    ],
+    "preview": [
+      {
+        "customer_unique_id": "0a0a92112bd4c708ca5fde585afaa872",
+        "orders": 1,
+        "gmv": 13664.08
+      },
+      {
+        "customer_unique_id": "da122df9eeddfedc1dc1f5349a1a690c",
+        "orders": 2,
+        "gmv": 7571.63
+      },
+      {
+        "customer_unique_id": "763c8b1c9c68a0229c42c9fc6f662b93",
+        "orders": 1,
+        "gmv": 7274.88
+      }
+    ]
+  },
+  "freight_share_by_category": {
+    "rows": 10,
+    "columns": [
+      "category",
+      "freight_share",
+      "orders"
+    ],
+    "preview": [
+      {
+        "category": "bed_bath_table",
+        "freight_share": 0.1649,
+        "orders": 9184
+      },
+      {
+        "category": "health_beauty",
+        "freight_share": 0.1268,
+        "orders": 8613
+      },
+      {
+        "category": "sports_leisure",
+        "freight_share": 0.146,
+        "orders": 7492
+      }
+    ]
+  },
+  "category_late_experience": {
+    "rows": 10,
+    "columns": [
+      "category",
+      "orders",
+      "late_rate",
+      "avg_review",
+      "low_review_rate"
+    ],
+    "preview": [
+      {
+        "category": "home_comfort_2",
+        "orders": 22,
+        "late_rate": 0.1818,
+        "avg_review": 3.905,
+        "low_review_rate": 0.1905
+      },
+      {
+        "category": "furniture_mattress_and_upholstery",
+        "orders": 37,
+        "late_rate": 0.1351,
+        "avg_review": 3.892,
+        "low_review_rate": 0.1892
+      },
+      {
+        "category": "audio",
+        "orders": 344,
+        "late_rate": 0.1308,
+        "avg_review": 3.848,
+        "low_review_rate": 0.2141
+      }
+    ]
+  },
+  "late_rate_monthly_trend": {
+    "rows": 23,
+    "columns": [
+      "month",
+      "orders",
+      "late_rate",
+      "avg_delivery_days"
+    ],
+    "preview": [
+      {
+        "month": "2016-09",
+        "orders": 1,
+        "late_rate": 1.0,
+        "avg_delivery_days": 54.81
+      },
+      {
+        "month": "2016-10",
+        "orders": 265,
+        "late_rate": 0.0113,
+        "avg_delivery_days": 19.6
+      },
+      {
+        "month": "2016-12",
+        "orders": 1,
+        "late_rate": 0.0,
+        "avg_delivery_days": 4.69
+      }
+    ]
+  },
+  "estimated_vs_actual_delivery": {
+    "rows": 1,
+    "columns": [
+      "avg_estimated_days",
+      "avg_actual_days",
+      "avg_buffer_days",
+      "delivered_orders"
+    ],
+    "preview": [
+      {
+        "avg_estimated_days": 23.74,
+        "avg_actual_days": 12.56,
+        "avg_buffer_days": -11.18,
+        "delivered_orders": 96470
+      }
+    ]
+  },
+  "payment_type_mix": {
+    "rows": 6,
+    "columns": [
+      "primary_payment_type",
+      "orders",
+      "avg_payment",
+      "avg_installments"
+    ],
+    "preview": [
+      {
+        "primary_payment_type": "credit_card",
+        "orders": 74935,
+        "avg_payment": 167.28,
+        "avg_installments": 3.56
+      },
+      {
+        "primary_payment_type": "boleto",
+        "orders": 19784,
+        "avg_payment": 145.03,
+        "avg_installments": 1.0
+      },
+      {
+        "primary_payment_type": "voucher",
+        "orders": 3191,
+        "avg_payment": 121.03,
+        "avg_installments": 1.15
+      }
+    ]
+  },
+  "seller_cumulative_gmv_share": {
+    "rows": 20,
+    "columns": [
+      "rn",
+      "seller_id",
+      "gmv",
+      "cumulative_share"
+    ],
+    "preview": [
+      {
+        "rn": 1,
+        "seller_id": "4869f7a5dfa277a7dca6462dcf3b52b2",
+        "gmv": 244882.4,
+        "cumulative_share": 0.0159
+      },
+      {
+        "rn": 2,
+        "seller_id": "7c67e1448b00f6e969d365cea6b010ab",
+        "gmv": 238893.05,
+        "cumulative_share": 0.0314
+      },
+      {
+        "rn": 3,
+        "seller_id": "53243585a1d6dc2643021fd1853d8905",
+        "gmv": 230797.02,
+        "cumulative_share": 0.0463
+      }
+    ]
+  }
+}

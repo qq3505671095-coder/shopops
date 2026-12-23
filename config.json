@@ -1,0 +1,29 @@
+{
+  "project": "ShopOps",
+  "source": {
+    "dataset": "thxlxooo/olist-brazil-ecommerce-data",
+    "upstream": "Olist Brazilian E-Commerce Public Dataset (Kaggle)",
+    "revision": "df10f41e7654c9dbfb5372b27c09e46b385af061",
+    "license": "CC BY-NC-SA 4.0 (upstream Olist terms)",
+    "files": [
+      "Customer.csv",
+      "order_items.csv",
+      "order_payments.csv",
+      "order_reviews.csv",
+      "orders.csv",
+      "product_category_name_translation.csv",
+      "products.csv",
+      "sellers.csv"
+    ]
+  },
+  "analysis": {
+    "complete_month_start": "2017-01",
+    "complete_month_end": "2018-08",
+    "train_end": "2018-04-01",
+    "min_seller_orders": 20,
+    "risk_topk": [0.01, 0.05, 0.10, 0.20],
+    "random_state": 42,
+    "seller_prior_strength": 20
+  }
+}
+

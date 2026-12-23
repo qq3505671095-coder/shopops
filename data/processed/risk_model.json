@@ -1,0 +1,1369 @@
+{
+  "split": {
+    "train_end": "2018-04-01",
+    "train_rows": 64320,
+    "test_rows": 32150,
+    "test_start": "2018-04-01 00:11:00",
+    "test_end": "2018-08-29 15:00:00"
+  },
+  "features": {
+    "categorical": [
+      "customer_state",
+      "main_seller_state",
+      "main_category",
+      "primary_payment_type"
+    ],
+    "numeric": [
+      "same_state",
+      "log_price",
+      "log_freight",
+      "freight_share",
+      "item_count",
+      "seller_count",
+      "max_installments",
+      "estimated_days",
+      "purchase_weekday",
+      "purchase_hour",
+      "purchase_month_idx",
+      "max_weight_g",
+      "photos_qty",
+      "seller_hist_late_rate",
+      "seller_hist_orders"
+    ],
+    "note": "仅使用下单时点可得的字段与按时间展开的卖家历史迟到率；不使用签收时间、评价等事后字段。"
+  },
+  "model": {
+    "auc": 0.6431,
+    "pr_auc": 0.0986,
+    "brier": 0.06248,
+    "log_loss": 0.24259,
+    "n": 32150,
+    "late_rate": 0.0602
+  },
+  "baseline_seller_history": {
+    "auc": 0.5529,
+    "pr_auc": 0.0749,
+    "brier": 0.05813,
+    "log_loss": 0.23435,
+    "n": 32150,
+    "late_rate": 0.0602
+  },
+  "topk": [
+    {
+      "k": 0.01,
+      "selected": 322,
+      "late_captured": 45,
+      "total_late": 1936,
+      "capture_rate": 0.0232,
+      "precision": 0.1398,
+      "lift": 2.32,
+      "threshold": 0.4297
+    },
+    {
+      "k": 0.05,
+      "selected": 1608,
+      "late_captured": 212,
+      "total_late": 1936,
+      "capture_rate": 0.1095,
+      "precision": 0.1318,
+      "lift": 2.19,
+      "threshold": 0.3088
+    },
+    {
+      "k": 0.1,
+      "selected": 3215,
+      "late_captured": 391,
+      "total_late": 1936,
+      "capture_rate": 0.202,
+      "precision": 0.1216,
+      "lift": 2.02,
+      "threshold": 0.2369
+    },
+    {
+      "k": 0.2,
+      "selected": 6430,
+      "late_captured": 667,
+      "total_late": 1936,
+      "capture_rate": 0.3445,
+      "precision": 0.1037,
+      "lift": 1.72,
+      "threshold": 0.1664
+    }
+  ],
+  "deciles": [
+    {
+      "risk_decile": 1,
+      "orders": 3215,
+      "mean_pred": 0.3255,
+      "actual_late_rate": 0.1216,
+      "late_orders": 391,
+      "late_capture_share": 0.202
+    },
+    {
+      "risk_decile": 2,
+      "orders": 3215,
+      "mean_pred": 0.1974,
+      "actual_late_rate": 0.0858,
+      "late_orders": 276,
+      "late_capture_share": 0.1426
+    },
+    {
+      "risk_decile": 3,
+      "orders": 3215,
+      "mean_pred": 0.1438,
+      "actual_late_rate": 0.0659,
+      "late_orders": 212,
+      "late_capture_share": 0.1095
+    },
+    {
+      "risk_decile": 4,
+      "orders": 3215,
+      "mean_pred": 0.1118,
+      "actual_late_rate": 0.0675,
+      "late_orders": 217,
+      "late_capture_share": 0.1121
+    },
+    {
+      "risk_decile": 5,
+      "orders": 3215,
+      "mean_pred": 0.0919,
+      "actual_late_rate": 0.0603,
+      "late_orders": 194,
+      "late_capture_share": 0.1002
+    },
+    {
+      "risk_decile": 6,
+      "orders": 3215,
+      "mean_pred": 0.0784,
+      "actual_late_rate": 0.0653,
+      "late_orders": 210,
+      "late_capture_share": 0.1085
+    },
+    {
+      "risk_decile": 7,
+      "orders": 3215,
+      "mean_pred": 0.0677,
+      "actual_late_rate": 0.0588,
+      "late_orders": 189,
+      "late_capture_share": 0.0976
+    },
+    {
+      "risk_decile": 8,
+      "orders": 3215,
+      "mean_pred": 0.0586,
+      "actual_late_rate": 0.0426,
+      "late_orders": 137,
+      "late_capture_share": 0.0708
+    },
+    {
+      "risk_decile": 9,
+      "orders": 3215,
+      "mean_pred": 0.0486,
+      "actual_late_rate": 0.0236,
+      "late_orders": 76,
+      "late_capture_share": 0.0393
+    },
+    {
+      "risk_decile": 10,
+      "orders": 3215,
+      "mean_pred": 0.036,
+      "actual_late_rate": 0.0106,
+      "late_orders": 34,
+      "late_capture_share": 0.0176
+    }
+  ],
+  "importance": [
+    {
+      "feature": "customer_state",
+      "gain": 12233.3522,
+      "gain_share": 0.2131
+    },
+    {
+      "feature": "purchase_month_idx",
+      "gain": 11118.7325,
+      "gain_share": 0.1937
+    },
+    {
+      "feature": "estimated_days",
+      "gain": 7117.5906,
+      "gain_share": 0.124
+    },
+    {
+      "feature": "seller_hist_late_rate",
+      "gain": 6507.5288,
+      "gain_share": 0.1134
+    },
+    {
+      "feature": "main_category",
+      "gain": 5669.7713,
+      "gain_share": 0.0988
+    },
+    {
+      "feature": "log_freight",
+      "gain": 2298.6233,
+      "gain_share": 0.04
+    },
+    {
+      "feature": "seller_hist_orders",
+      "gain": 2217.6931,
+      "gain_share": 0.0386
+    },
+    {
+      "feature": "max_weight_g",
+      "gain": 1962.0257,
+      "gain_share": 0.0342
+    },
+    {
+      "feature": "main_seller_state",
+      "gain": 1670.955,
+      "gain_share": 0.0291
+    },
+    {
+      "feature": "log_price",
+      "gain": 1523.5001,
+      "gain_share": 0.0265
+    },
+    {
+      "feature": "freight_share",
+      "gain": 1123.9294,
+      "gain_share": 0.0196
+    },
+    {
+      "feature": "same_state",
+      "gain": 816.766,
+      "gain_share": 0.0142
+    },
+    {
+      "feature": "purchase_hour",
+      "gain": 707.2868,
+      "gain_share": 0.0123
+    },
+    {
+      "feature": "photos_qty",
+      "gain": 531.6588,
+      "gain_share": 0.0093
+    },
+    {
+      "feature": "purchase_weekday",
+      "gain": 508.724,
+      "gain_share": 0.0089
+    }
+  ],
+  "watchlist": [
+    {
+      "order_id": "acdfcbe0149e3453b90ae4da5a27dfd3",
+      "purchase_date": "2018-08-17",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "housewares",
+      "gmv": 134.53,
+      "estimated_days": 23.6,
+      "risk": 0.5684,
+      "actual_late": 0
+    },
+    {
+      "order_id": "b2217a354063d984ee320fa29b6baf1a",
+      "purchase_date": "2018-08-03",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "baby",
+      "gmv": 181.14,
+      "estimated_days": 16.2,
+      "risk": 0.5366,
+      "actual_late": 0
+    },
+    {
+      "order_id": "324687cda932c3d68b91cb0fb2ea653e",
+      "purchase_date": "2018-08-14",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "baby",
+      "gmv": 255.36,
+      "estimated_days": 9.5,
+      "risk": 0.535,
+      "actual_late": 0
+    },
+    {
+      "order_id": "8d8fe1ce7c12058c8405c96cc799d490",
+      "purchase_date": "2018-08-13",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "furniture_decor",
+      "gmv": 279.98,
+      "estimated_days": 16.1,
+      "risk": 0.5336,
+      "actual_late": 0
+    },
+    {
+      "order_id": "d115642fba3060e4082472bb2801b111",
+      "purchase_date": "2018-08-02",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 344.89,
+      "estimated_days": 7.3,
+      "risk": 0.5262,
+      "actual_late": 1
+    },
+    {
+      "order_id": "21af06c81b813d390e6f5df558fdbc3c",
+      "purchase_date": "2018-08-03",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 94.71,
+      "estimated_days": 9.4,
+      "risk": 0.5214,
+      "actual_late": 0
+    },
+    {
+      "order_id": "6e4867ec1116496a05dd3051994fa325",
+      "purchase_date": "2018-08-18",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 138.5,
+      "estimated_days": 22.9,
+      "risk": 0.5056,
+      "actual_late": 0
+    },
+    {
+      "order_id": "b91b97488347f484d82bd38acd8d0bbf",
+      "purchase_date": "2018-08-19",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "baby",
+      "gmv": 137.06,
+      "estimated_days": 16.3,
+      "risk": 0.505,
+      "actual_late": 0
+    },
+    {
+      "order_id": "0b3506e1bbe1a7086dc5f9f41c594b8e",
+      "purchase_date": "2018-08-20",
+      "customer_state": "CE",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 162.36,
+      "estimated_days": 24.6,
+      "risk": 0.5007,
+      "actual_late": 0
+    },
+    {
+      "order_id": "e98eaa3acbf55a63a501cec1baf45f9e",
+      "purchase_date": "2018-08-20",
+      "customer_state": "RJ",
+      "seller_state": "SC",
+      "category": "auto",
+      "gmv": 674.69,
+      "estimated_days": 13.5,
+      "risk": 0.4989,
+      "actual_late": 0
+    },
+    {
+      "order_id": "551ac5ff66bff1f852bc0b36eb22e162",
+      "purchase_date": "2018-08-18",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "baby",
+      "gmv": 66.94,
+      "estimated_days": 11.5,
+      "risk": 0.4963,
+      "actual_late": 0
+    },
+    {
+      "order_id": "77338308426749365f169773fa614a56",
+      "purchase_date": "2018-08-15",
+      "customer_state": "RN",
+      "seller_state": "SP",
+      "category": "sports_leisure",
+      "gmv": 1159.65,
+      "estimated_days": 21.2,
+      "risk": 0.493,
+      "actual_late": 0
+    },
+    {
+      "order_id": "82cfc721893072e906ea29b1f0fa08f0",
+      "purchase_date": "2018-08-17",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 96.21,
+      "estimated_days": 11.5,
+      "risk": 0.4922,
+      "actual_late": 0
+    },
+    {
+      "order_id": "3adb141ba4bd69dd7fe8d3fb733c6b74",
+      "purchase_date": "2018-08-14",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 58.36,
+      "estimated_days": 9.0,
+      "risk": 0.4896,
+      "actual_late": 1
+    },
+    {
+      "order_id": "ecf009316e34e996bdfdda7d4b87b21e",
+      "purchase_date": "2018-08-16",
+      "customer_state": "PI",
+      "seller_state": "SP",
+      "category": "watches_gifts",
+      "gmv": 79.11,
+      "estimated_days": 20.5,
+      "risk": 0.4894,
+      "actual_late": 0
+    },
+    {
+      "order_id": "83f897bfa5b1f95356e8c9a33679cb49",
+      "purchase_date": "2018-08-14",
+      "customer_state": "SP",
+      "seller_state": "SP",
+      "category": "housewares",
+      "gmv": 206.14,
+      "estimated_days": 7.4,
+      "risk": 0.4862,
+      "actual_late": 0
+    },
+    {
+      "order_id": "3c32b5ee0d19331febeea91a6fbf37c8",
+      "purchase_date": "2018-08-03",
+      "customer_state": "MA",
+      "seller_state": "SP",
+      "category": "watches_gifts",
+      "gmv": 51.92,
+      "estimated_days": 19.6,
+      "risk": 0.4842,
+      "actual_late": 0
+    },
+    {
+      "order_id": "166ff8289e3c5748d7aab1c820f43731",
+      "purchase_date": "2018-08-06",
+      "customer_state": "MA",
+      "seller_state": "SP",
+      "category": "health_beauty",
+      "gmv": 107.19,
+      "estimated_days": 16.6,
+      "risk": 0.4829,
+      "actual_late": 0
+    },
+    {
+      "order_id": "0641880e7059ec426c7e6f8ba1585bf7",
+      "purchase_date": "2018-08-11",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 85.55,
+      "estimated_days": 11.3,
+      "risk": 0.4806,
+      "actual_late": 0
+    },
+    {
+      "order_id": "ac7b697f61f36bfa2a98f18e8c065875",
+      "purchase_date": "2018-08-09",
+      "customer_state": "AL",
+      "seller_state": "SP",
+      "category": "food",
+      "gmv": 215.58,
+      "estimated_days": 24.6,
+      "risk": 0.4788,
+      "actual_late": 0
+    },
+    {
+      "order_id": "681520892dd4126ee802bcd5aca41c73",
+      "purchase_date": "2018-08-11",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 98.22,
+      "estimated_days": 11.3,
+      "risk": 0.4786,
+      "actual_late": 0
+    },
+    {
+      "order_id": "680caaeaa537d89cb256b5538bd02773",
+      "purchase_date": "2018-08-16",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "watches_gifts",
+      "gmv": 320.1,
+      "estimated_days": 20.4,
+      "risk": 0.4776,
+      "actual_late": 0
+    },
+    {
+      "order_id": "7e225c7be8d238e6c940f116d7583a13",
+      "purchase_date": "2018-08-09",
+      "customer_state": "AL",
+      "seller_state": "SP",
+      "category": "health_beauty",
+      "gmv": 313.36,
+      "estimated_days": 18.2,
+      "risk": 0.4773,
+      "actual_late": 0
+    },
+    {
+      "order_id": "b14127bfb817fb9d5883aacd257bb447",
+      "purchase_date": "2018-08-05",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "telephony",
+      "gmv": 199.26,
+      "estimated_days": 15.6,
+      "risk": 0.4757,
+      "actual_late": 0
+    },
+    {
+      "order_id": "4618ea1ec695ec1707fcf8cc21a52b0d",
+      "purchase_date": "2018-08-14",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 76.07,
+      "estimated_days": 16.3,
+      "risk": 0.4751,
+      "actual_late": 0
+    },
+    {
+      "order_id": "b06a6fd759132f4b7e369314ab5ae2d5",
+      "purchase_date": "2018-08-21",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 72.56,
+      "estimated_days": 8.5,
+      "risk": 0.4721,
+      "actual_late": 0
+    },
+    {
+      "order_id": "92758826a22a6b5a7f78b076a3c7f164",
+      "purchase_date": "2018-08-13",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 99.75,
+      "estimated_days": 9.6,
+      "risk": 0.4719,
+      "actual_late": 0
+    },
+    {
+      "order_id": "9d18163cf9d35e24677b08a21030866d",
+      "purchase_date": "2018-08-03",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "baby",
+      "gmv": 59.46,
+      "estimated_days": 11.0,
+      "risk": 0.4715,
+      "actual_late": 0
+    },
+    {
+      "order_id": "079aa97bd14929502e11d87d14790792",
+      "purchase_date": "2018-08-14",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "watches_gifts",
+      "gmv": 164.12,
+      "estimated_days": 19.3,
+      "risk": 0.4708,
+      "actual_late": 0
+    },
+    {
+      "order_id": "71c467da99c1f688a401a10d9ba6814d",
+      "purchase_date": "2018-08-14",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 75.06,
+      "estimated_days": 9.3,
+      "risk": 0.4681,
+      "actual_late": 0
+    },
+    {
+      "order_id": "2d27fa8465e2c54b168794e916caf16a",
+      "purchase_date": "2018-08-07",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 116.2,
+      "estimated_days": 9.2,
+      "risk": 0.468,
+      "actual_late": 0
+    },
+    {
+      "order_id": "21a4664de3039c3f5b8bc3701c87a1fe",
+      "purchase_date": "2018-08-10",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "baby",
+      "gmv": 99.32,
+      "estimated_days": 12.8,
+      "risk": 0.4664,
+      "actual_late": 0
+    },
+    {
+      "order_id": "62a56f9bfe98de42bcdbe6cc57284dfb",
+      "purchase_date": "2018-08-08",
+      "customer_state": "AL",
+      "seller_state": "SP",
+      "category": "stationery",
+      "gmv": 48.79,
+      "estimated_days": 15.9,
+      "risk": 0.4662,
+      "actual_late": 0
+    },
+    {
+      "order_id": "01d1bb79f3dee77d8a6809aff0025590",
+      "purchase_date": "2018-08-15",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 247.74,
+      "estimated_days": 12.0,
+      "risk": 0.4651,
+      "actual_late": 0
+    },
+    {
+      "order_id": "71bd2b49a4e92c385e1c668b56aea592",
+      "purchase_date": "2018-08-16",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "garden_tools",
+      "gmv": 91.23,
+      "estimated_days": 18.5,
+      "risk": 0.464,
+      "actual_late": 0
+    },
+    {
+      "order_id": "e21eee73ab66fa66d563ed4ceff5f0a7",
+      "purchase_date": "2018-08-07",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "auto",
+      "gmv": 122.35,
+      "estimated_days": 14.4,
+      "risk": 0.4634,
+      "actual_late": 0
+    },
+    {
+      "order_id": "f719f5e18ea61d821edd4a1c8d191b05",
+      "purchase_date": "2018-08-12",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "furniture_decor",
+      "gmv": 116.88,
+      "estimated_days": 22.3,
+      "risk": 0.4629,
+      "actual_late": 0
+    },
+    {
+      "order_id": "8adf9a2797120df1f8a03e9407313a9d",
+      "purchase_date": "2018-08-10",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "furniture_decor",
+      "gmv": 178.03,
+      "estimated_days": 17.3,
+      "risk": 0.4626,
+      "actual_late": 0
+    },
+    {
+      "order_id": "2299665d9edd455e536eaf31b9cb0493",
+      "purchase_date": "2018-08-11",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "watches_gifts",
+      "gmv": 197.35,
+      "estimated_days": 18.6,
+      "risk": 0.4623,
+      "actual_late": 0
+    },
+    {
+      "order_id": "4de51073bc1cd11e85fb03f29508b308",
+      "purchase_date": "2018-08-06",
+      "customer_state": "CE",
+      "seller_state": "SP",
+      "category": "toys",
+      "gmv": 136.6,
+      "estimated_days": 22.3,
+      "risk": 0.4612,
+      "actual_late": 0
+    },
+    {
+      "order_id": "7a0256c1bbed2e05c3c312f6b89aba71",
+      "purchase_date": "2018-08-11",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 76.58,
+      "estimated_days": 12.0,
+      "risk": 0.4601,
+      "actual_late": 0
+    },
+    {
+      "order_id": "e7ad3898894027b09ce153449f7bc10d",
+      "purchase_date": "2018-08-04",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "baby",
+      "gmv": 285.94,
+      "estimated_days": 9.0,
+      "risk": 0.4599,
+      "actual_late": 1
+    },
+    {
+      "order_id": "27c9fc42d3018c63a19f1c85d55f4939",
+      "purchase_date": "2018-08-20",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "baby",
+      "gmv": 68.43,
+      "estimated_days": 20.5,
+      "risk": 0.4597,
+      "actual_late": 0
+    },
+    {
+      "order_id": "872b389aca385c49caa8cd43469f684f",
+      "purchase_date": "2018-08-09",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "electronics",
+      "gmv": 172.17,
+      "estimated_days": 18.5,
+      "risk": 0.4594,
+      "actual_late": 0
+    },
+    {
+      "order_id": "eec93f9fe0cc92067ebff02639cfd67d",
+      "purchase_date": "2018-08-07",
+      "customer_state": "BA",
+      "seller_state": "SP",
+      "category": "health_beauty",
+      "gmv": 354.24,
+      "estimated_days": 20.0,
+      "risk": 0.459,
+      "actual_late": 0
+    },
+    {
+      "order_id": "2591f6277be80b0c25627c745ec900c4",
+      "purchase_date": "2018-08-04",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 80.19,
+      "estimated_days": 9.3,
+      "risk": 0.4584,
+      "actual_late": 1
+    },
+    {
+      "order_id": "a9e8723ce1d27e389ff1e5ef7a71502b",
+      "purchase_date": "2018-08-10",
+      "customer_state": "CE",
+      "seller_state": "SP",
+      "category": "telephony",
+      "gmv": 57.04,
+      "estimated_days": 21.0,
+      "risk": 0.4574,
+      "actual_late": 0
+    },
+    {
+      "order_id": "753f7035904112b0a9a575ed27f1da2c",
+      "purchase_date": "2018-08-21",
+      "customer_state": "PB",
+      "seller_state": "SP",
+      "category": "health_beauty",
+      "gmv": 383.03,
+      "estimated_days": 19.6,
+      "risk": 0.4568,
+      "actual_late": 0
+    },
+    {
+      "order_id": "c9edb7bc5d1bba89d462a4f94c79c078",
+      "purchase_date": "2018-08-03",
+      "customer_state": "PI",
+      "seller_state": "SP",
+      "category": "watches_gifts",
+      "gmv": 129.13,
+      "estimated_days": 13.0,
+      "risk": 0.4567,
+      "actual_late": 0
+    },
+    {
+      "order_id": "938ceb503f66e3598a6e79a24745ac16",
+      "purchase_date": "2018-08-03",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "watches_gifts",
+      "gmv": 134.81,
+      "estimated_days": 18.5,
+      "risk": 0.4549,
+      "actual_late": 0
+    },
+    {
+      "order_id": "92d1957925a4ee51cc53c8155c41ba02",
+      "purchase_date": "2018-08-09",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "toys",
+      "gmv": 104.3,
+      "estimated_days": 14.3,
+      "risk": 0.4548,
+      "actual_late": 0
+    },
+    {
+      "order_id": "d30863c1591305669e7e63c7991ae1e6",
+      "purchase_date": "2018-08-11",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "watches_gifts",
+      "gmv": 137.93,
+      "estimated_days": 22.0,
+      "risk": 0.4548,
+      "actual_late": 0
+    },
+    {
+      "order_id": "e781bc7ac959969446407858e838fe56",
+      "purchase_date": "2018-08-08",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "housewares",
+      "gmv": 260.59,
+      "estimated_days": 15.4,
+      "risk": 0.4547,
+      "actual_late": 0
+    },
+    {
+      "order_id": "103407760762721e1dbb7247b5f7c331",
+      "purchase_date": "2018-08-08",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 48.3,
+      "estimated_days": 21.4,
+      "risk": 0.4535,
+      "actual_late": 0
+    },
+    {
+      "order_id": "2328df85ce27982b435b1e7fb55dd209",
+      "purchase_date": "2018-08-17",
+      "customer_state": "CE",
+      "seller_state": "SP",
+      "category": "health_beauty",
+      "gmv": 369.22,
+      "estimated_days": 25.2,
+      "risk": 0.4529,
+      "actual_late": 0
+    },
+    {
+      "order_id": "6cb295459b579361f0b6186ce45a76e4",
+      "purchase_date": "2018-08-17",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "baby",
+      "gmv": 68.43,
+      "estimated_days": 11.7,
+      "risk": 0.4506,
+      "actual_late": 0
+    },
+    {
+      "order_id": "666e09695a076343da1fb9643f68adc7",
+      "purchase_date": "2018-08-01",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 83.64,
+      "estimated_days": 14.1,
+      "risk": 0.4505,
+      "actual_late": 0
+    },
+    {
+      "order_id": "a41f5b62cf8316e5a500ef6a6f3fe2b8",
+      "purchase_date": "2018-08-22",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "watches_gifts",
+      "gmv": 235.61,
+      "estimated_days": 14.2,
+      "risk": 0.4494,
+      "actual_late": 0
+    },
+    {
+      "order_id": "1126e3a4ac41a7be5c3cc650d36ccc54",
+      "purchase_date": "2018-08-01",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "watches_gifts",
+      "gmv": 169.05,
+      "estimated_days": 20.4,
+      "risk": 0.4493,
+      "actual_late": 0
+    },
+    {
+      "order_id": "f544502f7cd11a14cdc792d87c7795d5",
+      "purchase_date": "2018-08-06",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 95.29,
+      "estimated_days": 10.4,
+      "risk": 0.4493,
+      "actual_late": 0
+    },
+    {
+      "order_id": "3bd9055cde8c3ff6e14396459c776cbf",
+      "purchase_date": "2018-08-12",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "health_beauty",
+      "gmv": 127.15,
+      "estimated_days": 10.0,
+      "risk": 0.4489,
+      "actual_late": 0
+    },
+    {
+      "order_id": "2dc82d1bd19ac194b91db9b17adc5a62",
+      "purchase_date": "2018-08-17",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "construction_tools_construction",
+      "gmv": 245.19,
+      "estimated_days": 18.1,
+      "risk": 0.4485,
+      "actual_late": 0
+    },
+    {
+      "order_id": "32c5abfa9eb2480a7162f1ac2425680d",
+      "purchase_date": "2018-08-05",
+      "customer_state": "MA",
+      "seller_state": "SP",
+      "category": "baby",
+      "gmv": 73.68,
+      "estimated_days": 25.7,
+      "risk": 0.4481,
+      "actual_late": 0
+    },
+    {
+      "order_id": "77e3266e92eda8a0570ce5b1045fa3b5",
+      "purchase_date": "2018-08-04",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "housewares",
+      "gmv": 87.18,
+      "estimated_days": 15.3,
+      "risk": 0.4481,
+      "actual_late": 0
+    },
+    {
+      "order_id": "711f6009f8bf028b3fa426696b581432",
+      "purchase_date": "2018-08-01",
+      "customer_state": "SC",
+      "seller_state": "SP",
+      "category": "furniture_decor",
+      "gmv": 63.08,
+      "estimated_days": 21.3,
+      "risk": 0.4479,
+      "actual_late": 0
+    },
+    {
+      "order_id": "02640665fed0e2c2cdbe0f266a2aa1f2",
+      "purchase_date": "2018-08-09",
+      "customer_state": "BA",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 162.79,
+      "estimated_days": 21.4,
+      "risk": 0.4477,
+      "actual_late": 0
+    },
+    {
+      "order_id": "d4ab24f781df0efaa8d664c145241296",
+      "purchase_date": "2018-08-07",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "baby",
+      "gmv": 147.09,
+      "estimated_days": 19.1,
+      "risk": 0.4474,
+      "actual_late": 0
+    },
+    {
+      "order_id": "201164b89baf9300df72f328a6e5842e",
+      "purchase_date": "2018-08-07",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 62.39,
+      "estimated_days": 13.7,
+      "risk": 0.4469,
+      "actual_late": 1
+    },
+    {
+      "order_id": "427fb603381c1e7a4b224eac2a5acb29",
+      "purchase_date": "2018-08-27",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "baby",
+      "gmv": 68.43,
+      "estimated_days": 9.5,
+      "risk": 0.4448,
+      "actual_late": 0
+    },
+    {
+      "order_id": "4076407d388d4127cf7edc12c2782ed8",
+      "purchase_date": "2018-08-03",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 58.45,
+      "estimated_days": 10.0,
+      "risk": 0.4445,
+      "actual_late": 0
+    },
+    {
+      "order_id": "243fd4d4dbddf371c229a0122ac3e661",
+      "purchase_date": "2018-08-15",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 133.47,
+      "estimated_days": 11.4,
+      "risk": 0.4445,
+      "actual_late": 0
+    },
+    {
+      "order_id": "9d9b7e26c7daa6c169b9cd3859930770",
+      "purchase_date": "2018-08-15",
+      "customer_state": "GO",
+      "seller_state": "SP",
+      "category": "furniture_decor",
+      "gmv": 187.9,
+      "estimated_days": 14.6,
+      "risk": 0.4439,
+      "actual_late": 0
+    },
+    {
+      "order_id": "905abf7e67aedee76e5974a22bcef8cd",
+      "purchase_date": "2018-08-04",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "watches_gifts",
+      "gmv": 265.84,
+      "estimated_days": 15.6,
+      "risk": 0.4429,
+      "actual_late": 0
+    },
+    {
+      "order_id": "fe1a4e86595ca403c258c586e8fd99c4",
+      "purchase_date": "2018-08-17",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 338.78,
+      "estimated_days": 14.0,
+      "risk": 0.4419,
+      "actual_late": 0
+    },
+    {
+      "order_id": "cf97ea340fcb30e950d9c656341fdf25",
+      "purchase_date": "2018-08-07",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "watches_gifts",
+      "gmv": 165.02,
+      "estimated_days": 16.5,
+      "risk": 0.4405,
+      "actual_late": 0
+    },
+    {
+      "order_id": "391cd3f7e6052e7827a66f333705099b",
+      "purchase_date": "2018-08-08",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 49.39,
+      "estimated_days": 14.1,
+      "risk": 0.4398,
+      "actual_late": 0
+    },
+    {
+      "order_id": "9d62401a06bbb0dc190562ce8b24f0c7",
+      "purchase_date": "2018-08-07",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "housewares",
+      "gmv": 111.9,
+      "estimated_days": 20.3,
+      "risk": 0.4391,
+      "actual_late": 0
+    },
+    {
+      "order_id": "2f0b8584b80af898d09aed535fdd2307",
+      "purchase_date": "2018-08-14",
+      "customer_state": "MA",
+      "seller_state": "SP",
+      "category": "garden_tools",
+      "gmv": 157.46,
+      "estimated_days": 21.4,
+      "risk": 0.4391,
+      "actual_late": 0
+    },
+    {
+      "order_id": "fe9fc8eb3ad784aaf13c6788561efe59",
+      "purchase_date": "2018-08-13",
+      "customer_state": "SC",
+      "seller_state": "SP",
+      "category": "furniture_decor",
+      "gmv": 194.79,
+      "estimated_days": 22.5,
+      "risk": 0.439,
+      "actual_late": 0
+    },
+    {
+      "order_id": "feafc8e3422f6e1f4c00bd29dd9c2921",
+      "purchase_date": "2018-08-22",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "garden_tools",
+      "gmv": 91.23,
+      "estimated_days": 20.3,
+      "risk": 0.439,
+      "actual_late": 0
+    },
+    {
+      "order_id": "1924c6aa8ef1e715f7593d5b36bc596f",
+      "purchase_date": "2018-08-07",
+      "customer_state": "BA",
+      "seller_state": "SP",
+      "category": "health_beauty",
+      "gmv": 354.24,
+      "estimated_days": 21.6,
+      "risk": 0.4387,
+      "actual_late": 0
+    },
+    {
+      "order_id": "984d7b91d51b86ce72cbfffc2dcdb8d5",
+      "purchase_date": "2018-08-07",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "electronics",
+      "gmv": 219.1,
+      "estimated_days": 19.3,
+      "risk": 0.4382,
+      "actual_late": 0
+    },
+    {
+      "order_id": "e804510d7bf65ec23803813f9bc9dc15",
+      "purchase_date": "2018-08-09",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 69.53,
+      "estimated_days": 11.4,
+      "risk": 0.4378,
+      "actual_late": 0
+    },
+    {
+      "order_id": "b2899a43c8dc465bf845340ea77aef50",
+      "purchase_date": "2018-08-03",
+      "customer_state": "MA",
+      "seller_state": "SP",
+      "category": "fashion_bags_accessories",
+      "gmv": 82.13,
+      "estimated_days": 18.2,
+      "risk": 0.4354,
+      "actual_late": 0
+    },
+    {
+      "order_id": "cacb12ecbd3fcaf21b5556085730369a",
+      "purchase_date": "2018-08-05",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "furniture_decor",
+      "gmv": 178.03,
+      "estimated_days": 16.5,
+      "risk": 0.4354,
+      "actual_late": 1
+    },
+    {
+      "order_id": "3b510aa86c6884da9a0f2d9960b2d9c1",
+      "purchase_date": "2018-08-07",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "watches_gifts",
+      "gmv": 265.84,
+      "estimated_days": 21.6,
+      "risk": 0.4352,
+      "actual_late": 0
+    },
+    {
+      "order_id": "8493710d4f0b7559f92171df102ea693",
+      "purchase_date": "2018-08-10",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "watches_gifts",
+      "gmv": 819.78,
+      "estimated_days": 18.4,
+      "risk": 0.435,
+      "actual_late": 0
+    },
+    {
+      "order_id": "ca1e3df727868ef1138ae5de78a1f611",
+      "purchase_date": "2018-08-21",
+      "customer_state": "CE",
+      "seller_state": "SP",
+      "category": "watches_gifts",
+      "gmv": 73.29,
+      "estimated_days": 22.5,
+      "risk": 0.4345,
+      "actual_late": 0
+    },
+    {
+      "order_id": "8fb95e274c827ed766c4833f1376e400",
+      "purchase_date": "2018-08-06",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "furniture_decor",
+      "gmv": 145.47,
+      "estimated_days": 15.5,
+      "risk": 0.4343,
+      "actual_late": 0
+    },
+    {
+      "order_id": "3683d42ef26919be1aea9cbbed4dc1fa",
+      "purchase_date": "2018-08-16",
+      "customer_state": "BA",
+      "seller_state": "SP",
+      "category": "health_beauty",
+      "gmv": 354.24,
+      "estimated_days": 20.3,
+      "risk": 0.4336,
+      "actual_late": 0
+    },
+    {
+      "order_id": "05be057d337a9ea02bb4111d054a670a",
+      "purchase_date": "2018-08-16",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "baby",
+      "gmv": 68.43,
+      "estimated_days": 11.5,
+      "risk": 0.4334,
+      "actual_late": 1
+    },
+    {
+      "order_id": "915e61444d403c1c57fa206962c3e60f",
+      "purchase_date": "2018-08-04",
+      "customer_state": "SC",
+      "seller_state": "SP",
+      "category": "telephony",
+      "gmv": 68.44,
+      "estimated_days": 19.3,
+      "risk": 0.4325,
+      "actual_late": 0
+    },
+    {
+      "order_id": "7fa83afea16e1e74fa6ec834ab946ca9",
+      "purchase_date": "2018-08-14",
+      "customer_state": "SC",
+      "seller_state": "SP",
+      "category": "furniture_decor",
+      "gmv": 192.03,
+      "estimated_days": 16.6,
+      "risk": 0.4314,
+      "actual_late": 0
+    },
+    {
+      "order_id": "fb9bb6436441ba78b79012524ca465c1",
+      "purchase_date": "2018-08-07",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "telephony",
+      "gmv": 230.63,
+      "estimated_days": 14.9,
+      "risk": 0.4301,
+      "actual_late": 0
+    },
+    {
+      "order_id": "1c3942a6bfebaf529e695c920baacb0f",
+      "purchase_date": "2018-08-05",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 68.4,
+      "estimated_days": 11.2,
+      "risk": 0.4298,
+      "actual_late": 0
+    },
+    {
+      "order_id": "33df70afce3d048ea97b52a230185c90",
+      "purchase_date": "2018-08-07",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "housewares",
+      "gmv": 118.08,
+      "estimated_days": 16.0,
+      "risk": 0.4295,
+      "actual_late": 0
+    },
+    {
+      "order_id": "d3838a24843870a5ec06d16bcf45bbdd",
+      "purchase_date": "2018-08-14",
+      "customer_state": "SC",
+      "seller_state": "PR",
+      "category": "baby",
+      "gmv": 145.9,
+      "estimated_days": 9.3,
+      "risk": 0.4293,
+      "actual_late": 0
+    },
+    {
+      "order_id": "b89b697cf1384ba59f3ce56bc8d28cc6",
+      "purchase_date": "2018-08-09",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "health_beauty",
+      "gmv": 48.21,
+      "estimated_days": 12.1,
+      "risk": 0.4291,
+      "actual_late": 0
+    },
+    {
+      "order_id": "08d551ca6776789b820288466888bc3a",
+      "purchase_date": "2018-08-19",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "bed_bath_table",
+      "gmv": 63.49,
+      "estimated_days": 10.2,
+      "risk": 0.4285,
+      "actual_late": 0
+    },
+    {
+      "order_id": "3d7b9f89c8227047efa43e1c557e0966",
+      "purchase_date": "2018-08-14",
+      "customer_state": "RJ",
+      "seller_state": "SP",
+      "category": "furniture_decor",
+      "gmv": 109.72,
+      "estimated_days": 19.5,
+      "risk": 0.4283,
+      "actual_late": 0
+    }
+  ],
+  "watchlist_summary": {
+    "month": "2018-08",
+    "orders": 6351,
+    "late_orders": 660,
+    "late_rate": 0.1039,
+    "watchlist_n": 100,
+    "top100_late_captured": 7,
+    "top100_capture_rate": 0.0106
+  },
+  "params": {
+    "n_estimators": 102,
+    "learning_rate": 0.04,
+    "num_leaves": 31,
+    "min_child_samples": 200
+  }
+}

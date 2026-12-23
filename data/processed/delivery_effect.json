@@ -1,0 +1,65 @@
+{
+  "descriptive": {
+    "n": 95824,
+    "late_n": 7661,
+    "on_time_n": 88163,
+    "late_share": 0.0799,
+    "on_time": {
+      "avg_review": 4.294,
+      "low_review_rate": 0.0922,
+      "avg_delivery_days": 10.88
+    },
+    "late": {
+      "avg_review": 2.565,
+      "low_review_rate": 0.5405,
+      "avg_delivery_days": 31.38,
+      "avg_late_days": 9.45
+    },
+    "unadjusted_review_diff": -1.7286,
+    "unadjusted_low_review_diff": 0.4483
+  },
+  "regression": {
+    "review_score": {
+      "model": "OLS · 评分（1–5）",
+      "coef": -1.6914,
+      "se": 0.0195,
+      "ci_low": -1.7297,
+      "ci_high": -1.6531,
+      "p_value": 0.0,
+      "n": 95824,
+      "r2": 0.1659,
+      "controls": "price, freight, estimated days, same-state, item count, installments, customer state, seller state, category, month"
+    },
+    "low_review": {
+      "model": "OLS · 1–2 星概率（线性概率模型）",
+      "coef": 0.4413,
+      "se": 0.0058,
+      "ci_low": 0.4299,
+      "ci_high": 0.4527,
+      "p_value": 0.0,
+      "n": 95824,
+      "r2": 0.1608,
+      "controls": "price, freight, estimated days, same-state, item count, installments, customer state, seller state, category, month"
+    }
+  },
+  "propensity_strata": {
+    "review_score": {
+      "estimate": -1.654,
+      "se": 0.0294,
+      "ci_low": -1.7116,
+      "ci_high": -1.5964,
+      "n": 95824,
+      "strata": 10
+    },
+    "low_review": {
+      "estimate": 0.427,
+      "se": 0.0087,
+      "ci_low": 0.4099,
+      "ci_high": 0.4441,
+      "n": 95824,
+      "strata": 10
+    },
+    "interpretation": "10 个倾向得分分层内的加权差；控制变量同回归模型，仍为观察性关联。"
+  },
+  "note": "控制客户州、卖家州、品类、价格、运费、承诺时效、件数、分期数和月份；报告的是条件关联，不是随机实验的因果效应。"
+}
