@@ -27,6 +27,9 @@ class PublicDecisionCopyTests(unittest.TestCase):
         self.assertIn("7,826 / 96,470", html)
         self.assertIn("7,661", html)
         self.assertIn("95,824", html)
+        search = json.loads((ROOT / "docs" / "data" / "search-index.json").read_text(encoding="utf-8"))
+        self.assertGreaterEqual(search["total"], 800)
+        self.assertIn("shopops:topic:high-late-sellers", {row["id"] for row in search["records"]})
 
     def test_model_limitations_and_control_wording(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
