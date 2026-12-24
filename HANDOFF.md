@@ -43,4 +43,5 @@ py -3 -m shopops test
 - `py -3 -m shopops all` 现包含 `download`（有缓存则跳过）；`py -3 -m shopops test` 已修复 unittest discover 入口。
 - 2026-12-23 工作区视觉/交互：保留 `#overview` 经营总览为默认首屏，桌面改为应用顶栏 + 侧边 Explorer + 分析上下文，移动端改为横向视图导航；加入 KPI 条、`Ctrl/Cmd+K` 快速跳转和独立 `workbench.css` / `workbench.js`。数据 JSON、统计口径、旧 URL 与字段不变；`brief.css` 保留但不再加载。
 - 2026-12-23 数据搜索：`shopops/search_index.py` 在 `report` 时从本项目 `docs/data/*.json` 重建索引（870 条）；主界面常驻数据探索区，顶栏与 `Ctrl/Cmd+K` 聚焦该区域，可搜卖家 ID、`housewares`、“高迟到卖家”“人工有限先查哪些订单”并进入对应视图。公开界面不链接其他项目、作品集入口或 `DECISION_BRIEF.md`。
+- 2026-12-24 独立化收尾：顶栏移除 `Project / ShopOps` 外壳；项目作为独立数据产品维护，不设作品集总入口或跨项目链接。
 
