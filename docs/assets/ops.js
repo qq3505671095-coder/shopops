@@ -280,7 +280,7 @@
     });
 
     const monthLabel = state.filters.month === "all" ? "2018-04—2018-08" : state.filters.month;
-    $("#queueContext").textContent = `${monthLabel} · 按排序分从高到低 · 点击订单查看时间线、商品与卖家`;
+    $("#queueContext").textContent = `${monthLabel}，按排序分从高到低，点击订单查看时间线、商品与卖家`;
     $("#queueCount").textContent = `${fmtInt(metrics.queue.length)} 单`;
 
     $("#queueSummary").innerHTML = [
@@ -289,12 +289,12 @@
       summaryItem(
         "回放迟到捕获",
         `${fmtInt(metrics.captured)} / ${fmtInt(metrics.totalLate)}`,
-        `${fmtPct(metrics.captured / Math.max(metrics.totalLate, 1))} · 占窗口全部迟到`
+        `${fmtPct(metrics.captured / Math.max(metrics.totalLate, 1))}，占窗口全部迟到`
       ),
       summaryItem(
         "回放精确率",
         fmtPct(metrics.precision),
-        `Lift ${fmtNum(metrics.lift, 2)} · 阈值 ${fmtScore(metrics.threshold)}`
+        `Lift ${fmtNum(metrics.lift, 2)}，阈值 ${fmtScore(metrics.threshold)}`
       ),
     ].join("");
 
@@ -480,7 +480,7 @@
           <button class="detail-close" type="button" data-close-detail aria-label="关闭订单详情">×</button>
         </div>
         <div class="detail-score-row">
-          <div><div class="detail-score">${esc(fmtScore(row.risk))}</div><div class="detail-score-label">0–1 原始排序分 · 不是迟到概率</div></div>
+          <div><div class="detail-score">${esc(fmtScore(row.risk))}</div><div class="detail-score-label">0–1 原始排序分，不是迟到概率</div></div>
           <span class="status-pill ${esc(triage.status)}">${esc(TRIAGE_LABEL[triage.status] || triage.status)}</span>
         </div>
       </div>
@@ -505,7 +505,7 @@
           <dl class="detail-kv"><dt>承诺 / 实际</dt><dd>${esc(fmtNum(detail.estimatedDays, 0))} 天 / ${esc(fmtNum(detail.deliveryDays, 1))} 天</dd></dl>
           <dl class="detail-kv"><dt>件数 / 卖家数</dt><dd>${esc(row.itemCount)} / ${esc(row.sellerCount)}</dd></dl>
           <dl class="detail-kv"><dt>评价</dt><dd>${detail.reviewScore === null ? "暂无" : `${esc(detail.reviewScore)} 星`}</dd></dl>
-          <dl class="detail-kv"><dt>支付</dt><dd>${esc(detail.paymentType || "—")} · ${esc(detail.installments || 1)} 期</dd></dl>
+          <dl class="detail-kv"><dt>支付</dt><dd>${esc(detail.paymentType || "—")}，${esc(detail.installments || 1)} 期</dd></dl>
           <dl class="detail-kv"><dt>客户城市</dt><dd>${esc(detail.customerCity || "—")}</dd></dl>
         </div>
       </div>
@@ -584,7 +584,7 @@
       if (!event.target.matches(".triage-note") || !state.selectedOrderId) return;
       updateTriage(state.selectedOrderId, { note: event.target.value });
       const hint = $(".save-hint", $("#detailContent"));
-      if (hint) hint.textContent = "已保存到当前浏览器 · 不写回 Olist";
+      if (hint) hint.textContent = "已保存到当前浏览器，不写回 Olist";
     });
   }
 
@@ -667,12 +667,12 @@
         <div class="detail-header-top">
           <div>
             <h2>${esc(seller.sellerId)}</h2>
-            <span class="order-id">${esc(seller.sellerState || "—")} · ${esc(seller.quadrant || "未分层")}</span>
+            <span class="order-id">${esc(seller.sellerState || "—")}，${esc(seller.quadrant || "未分层")}</span>
           </div>
           <button class="detail-close" type="button" data-close-seller aria-label="关闭卖家档案">×</button>
         </div>
         <div class="detail-score-row">
-          <div><div class="detail-score">${esc(fmtPct(seller.testLateRate))}</div><div class="detail-score-label">窗口迟到率 · 全窗口 ${esc(fmtPct(overallLate))}</div></div>
+          <div><div class="detail-score">${esc(fmtPct(seller.testLateRate))}</div><div class="detail-score-label">窗口迟到率，全窗口 ${esc(fmtPct(overallLate))}</div></div>
           <button class="btn" type="button" data-queue-seller="${esc(seller.sellerId)}">筛到排查台</button>
         </div>
       </div>
@@ -798,13 +798,13 @@
     for (let i = 0; i <= 4; i += 1) {
       const value = min + ((max - min) * i) / 4;
       const yy = y(value);
-      grid.push(`<line x1="${pad.left}" y1="${yy}" x2="${width - pad.right}" y2="${yy}" stroke="#e7e4dc" stroke-width="1"/>`);
-      grid.push(`<text x="${pad.left - 7}" y="${yy + 3.5}" text-anchor="end" font-size="10" fill="#8b9297">${value.toFixed(1)}</text>`);
+      grid.push(`<line x1="${pad.left}" y1="${yy}" x2="${width - pad.right}" y2="${yy}" stroke="#e2e9ef" stroke-width="1"/>`);
+      grid.push(`<text x="${pad.left - 7}" y="${yy + 3.5}" text-anchor="end" font-size="10" fill="#7a8996">${value.toFixed(1)}</text>`);
     }
     const xLabels = labels
       .map(
         (label, index) =>
-          `<text x="${x(index)}" y="${height - 11}" text-anchor="middle" font-size="10" fill="#8b9297">${esc(label)}</text>`
+          `<text x="${x(index)}" y="${height - 11}" text-anchor="middle" font-size="10" fill="#7a8996">${esc(label)}</text>`
       )
       .join("");
     const paths = series
@@ -841,8 +841,8 @@
       const chart = lineChart(
         labels,
         [
-          { name: "模型 AUC", values: monthly.map((row) => row.auc), color: "#1b4d47", width: 2.2 },
-          { name: "卖家历史基线", values: monthly.map((row) => row.baselineAuc), color: "#9a9f9f", width: 1.6, dash: "5 4" },
+          { name: "模型 AUC", values: monthly.map((row) => row.auc), color: "#103d56", width: 2.2 },
+          { name: "卖家历史基线", values: monthly.map((row) => row.baselineAuc), color: "#8d9ba6", width: 1.6, dash: "5 4" },
         ],
         { min: 0.4, max: 0.8, label: "按月模型 AUC 与卖家历史基线" }
       );
@@ -904,7 +904,7 @@
           <div class="section-block-head"><h2>经营背景</h2><p>Olist 2016-09 至 2018-10 公开订单；这里只作履约排查的背景，不替代订单级判断。</p></div>
           <div class="section-block-body">
             <div class="metric-row">
-              <div class="metric"><span>有效 GMV</span><strong>${esc(fmtMoney(kpi.gmv / 1e6, 2))}M</strong><small>R$ · ${esc(fmtInt(kpi.validOrders))} 笔有效订单</small></div>
+              <div class="metric"><span>有效 GMV</span><strong>${esc(fmtMoney(kpi.gmv / 1e6, 2))}M</strong><small>R$，${esc(fmtInt(kpi.validOrders))} 笔有效订单</small></div>
               <div class="metric"><span>已签收 / 迟到率</span><strong>${esc(fmtPct(kpi.lateRate))}</strong><small>${esc(fmtInt(kpi.lateOrders))} / ${esc(fmtInt(kpi.deliveredOrders))} 已签收</small></div>
               <div class="metric"><span>平均评分</span><strong>${esc(fmtNum(kpi.avgReview, 2))}</strong><small>1–2 星率 ${esc(fmtPct(kpi.lowReviewRate))}</small></div>
               <div class="metric"><span>复购率</span><strong>${esc(fmtPct(kpi.repeatRate))}</strong><small>${esc(fmtInt(kpi.repeatCustomers))} 位复购客户</small></div>
