@@ -316,7 +316,7 @@
       (block.top20Lift !== null && block.top20Lift < 1);
     let text;
     if (month === "all") {
-      text = `全窗口 AUC <strong>${fmtNum(block.auc, 3)}</strong>，top-20% 捕获 <strong>${fmtPct(block.top20Capture)}</strong>。按月看，2018-08 AUC <strong>${fmtNum(aug.auc, 3)}</strong>、Lift <strong>${fmtNum(aug.top20Lift, 2)}</strong>，排序能力已接近随机。`;
+      text = `全窗口 AUC <strong>${fmtNum(block.auc, 3)}</strong>，top-20% 捕获 <strong>${fmtPct(block.top20Capture)}</strong>。按月看，2018-08 AUC <strong>${fmtNum(aug.auc, 3)}</strong>、低于卖家基线 <strong>${fmtNum(aug.baselineAuc, 3)}</strong>，Lift <strong>${fmtNum(aug.top20Lift, 2)}</strong> 已低于随机。`;
     } else if (isWarn) {
       text = `${esc(month)}：AUC <strong>${fmtNum(block.auc, 3)}</strong>（基线 ${fmtNum(block.baselineAuc, 3)}），top-20% 捕获 <strong>${fmtPct(block.top20Capture)}</strong>，Lift <strong>${fmtNum(block.top20Lift, 2)}</strong>。这个月的队列不建议直接使用。`;
     } else {
