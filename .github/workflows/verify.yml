@@ -15,5 +15,5 @@ jobs:
         run: pip install -r requirements.txt
       - name: Run tests and data invariants
         run: python -m unittest discover -s tests -v
-      - name: Rebuild report and site data from committed processed data
+      - name: Rebuild report and site data (reuse committed workbench shards when source tables are absent)
         run: python -m shopops report

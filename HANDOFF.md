@@ -1,21 +1,34 @@
 # ShopOps 项目交接
 
-更新时间：2026-12-23（北京时间）
+更新时间：2026-12-25（北京时间）
 
 ## 当前状态
 
-- 在线看板：https://qq3505671095-coder.github.io/shopops/ （`main` / `docs`）
+- 在线工具：https://qq3505671095-coder.github.io/shopops/ （`main` / `docs`）
 - 仓库：https://github.com/qq3505671095-coder/shopops
 - 本地：`D:\codex\shopops`
-- 数据：Olist 巴西电商公开数据（Hugging Face 镜像 `thxlxooo/olist-brazil-ecommerce-data`，revision `df10f41e7654c9dbfb5372b27c09e46b385af061`），CC BY-NC-SA 4.0；原始 CSV 在 `data/raw/`（gitignore），`orders_master.parquet` 等由 `build` 生成（gitignore）。
+- 定位：有限人工容量下的 Olist 履约风险排查台。先回答“这段时间先查哪些订单”，再提供订单、卖家和月度复盘证据。
+- 数据：Olist 巴西电商公开数据（Hugging Face 镜像 `thxlxooo/olist-brazil-ecommerce-data`，revision `df10f41e7654c9dbfb5372b27c09e46b385af061`），CC BY-NC-SA 4.0；原始 CSV 不入库。
 
-## 关键结果与口径
+## 当前工具形态
 
-- 99,441 笔订单、112,650 条明细、96,096 位唯一客户、3,086 位主卖家；有效 GMV R$15.74M、AOV R$160.23、迟到率 8.11%、平均评分 4.156、复购率 3.12%。
-- 有效 GMV = 状态非 canceled/unavailable 的订单商品价格 + 运费；迟到 = 实际签收晚于承诺送达；同一订单多条评价取最新一条（98,673 个订单）。
-- 迟到效应：描述差 −1.73 分；OLS 控制州/品类/价格/运费/时效/件数/分期/月份后 −1.69 分（95% CI [−1.73, −1.65]），1–2 星概率 +44.1pp；倾向得分 10 层：−1.65 分 / +42.7pp。是条件关联，不是因果结论。
-- 风险模型：LightGBM 仅用下单时点特征 + 时间展开的卖家历史迟到率（训练 <2018-04-01，测试之后）：AUC 0.6431、PR-AUC 0.0986（基线 0.5529 / 0.0749）；top-10% 捕获 20.2%（lift 2.02）、top-20% 捕获 34.45%（lift 1.72）。原始概率保留（等渗校准曾在时间外测试变差，已回退，不要重新加）。
-- 卖家治理：≥20 单的 795 家活跃卖家中，46 家“高规模 × 高迟到”占活跃卖家 GMV 15.0%。
+- **排查台**：默认打开待查队列；支持时间窗口、人工容量、客户州、品类、卖家、文本搜索、排查状态筛选和“显示回放结果”。
+- **订单详情**：时间线、商品明细、主卖家和所有明细卖家入口、下单时点/训练期特征背景、本地排查记录。
+- **卖家档案**：按已签收订单明细归属统计；同一订单多个卖家分别计入；可下钻到该卖家的待查订单。
+- **复盘**：按月模型健康（AUC / 基线 / top-20% 捕获 / 精确率 / Lift）、经营背景、迟到与评价关联、低复购。
+- **方法与数据**：口径、数据质量、来源许可与复现说明。
+- **本地排查状态**：待核查 / 已联系卖家 / 无需处理与备注保存在 `localStorage["shopops.triage.v1"]`；CSV 导出可包含当前状态，不写回 Olist。
+
+## 工作台数据契约
+
+- `docs/data/workbench-meta.json`：窗口、模型健康、卖家阈值/象限、驱动口径、数据质量。
+- `docs/data/workbench-index.json`：32,150 笔时间外订单 × 14 字段；`late` 与 `risk` 可用于回放评估。
+- `docs/data/workbench-sellers.json`：时间外窗口内 2,075 个卖家；所有卖家合计 `testOrders = 32,731` 个卖家-订单对，另有 581 个多卖家额外归属对。
+- `docs/data/workbench/details/YYYY-MM-DD.json`：151 个按天分片，最大约 293 KB；打开订单时只加载当天分片。
+- **卖家口径**：按已签收订单明细归属（Seller Order Pair），覆盖全部 2,970 个卖家；≥20 对的 804 家活跃卖家中，重点治理 48、标杆 153、观察 154、其他 449；高规模高迟到 GMV 占比 15.04%。旧 `seller_stats.csv` 的主卖家口径（795/46）仍用于历史分析报告，不能和卖家页混用。
+- **模型健康**：全窗口 AUC 0.6431、top-20% 捕获 34.45%、精确率 10.37%、Lift 1.72；2018-08 AUC 0.5001、基线 0.5439、top-20% 捕获 13.79%、精确率 7.17%、Lift 0.69。默认健康条提示，筛选 8 月时明确提示不建议直接使用队列。
+- **概率误差**：Brier 0.06248 / log loss 0.24259 差于基线 0.05813 / 0.23435；排序分只用于排序，不是校准个体概率。
+- 时间外窗口：2018-04-01 至 2018-08-29；队列 32,150 单，其中实际迟到 1,936 单（6.02%）。
 
 ## 常用命令
 
@@ -29,19 +42,15 @@ py -3 -m shopops report
 py -3 -m shopops test
 ```
 
+- `py -3 -m shopops report` 会生成报告、README、旧聚合 JSON 和 `docs/data/workbench-*`。
+- `shopops/workbench.py` 在本地有 `orders_master.parquet`、`order_items_enriched.parquet`、`risk_test_predictions.csv` 时重建工作台数据；在 CI 缺少这些被忽略的处理表时会保留已提交的 `workbench-meta.json` 与分片数据。
+
 ## 已知坑
 
-- `analyze` 约 50–60 秒（OLS/PSM + LightGBM）；`build` 需要 raw CSV；CI 只跑聚合数据测试（缺 parquet 时自动跳过依赖 parquet 的测试）。
-- `docs/data/sellers.json` 包含全部活跃卖家（供散点图）；改阈值/象限需同时改 `config.json` 与 `analyze.py` 文案。
-- 看板由 `report.py` 生成 `docs/data/*.json`；图表是原生 JS，无构建步骤。
-- 数据结束于 2018 年，回溯风险清单是 2018-08 的演示，不代表当下业务。
-- 公开叙事以“有限人工先查谁”为主，不再使用“迟到值多少钱”或“能拦住迟到”；报告同时展示 top-K 精确率（top-20% 为 10.37%）和误报代价。
-- 首页决策问题为“有限人工，应该先查哪些履约订单？”；总迟到率 8.11%（7,826/96,470）与关联分析样本迟到占比 7.99%（7,661/95,824）已在页面、README 和简报中分开。
-- 模型排名优于基线不等于概率误差更小：Brier 0.06248 / log loss 0.24259 差于基线 0.05813 / 0.23435。页面显示 0–1 未校准排序分，不显示成 56.8% 一类个体概率。
-- 关联回归控制项包含客户州、卖家州与“是否同州”；文档不再漏写 same_state。
-- 公开术语见 `GLOSSARY.md`，保留原始 LightGBM 分数的原因见 `docs/adr/0001-keep-uncalibrated-risk-probabilities.md`；简历与面试材料放在本地被忽略的 `CAREER_PREP.md`，不进入公开 README。
-- `py -3 -m shopops all` 现包含 `download`（有缓存则跳过）；`py -3 -m shopops test` 已修复 unittest discover 入口。
-- 2026-12-23 工作区视觉/交互：保留 `#overview` 经营总览为默认首屏，桌面改为应用顶栏 + 侧边 Explorer + 分析上下文，移动端改为横向视图导航；加入 KPI 条、`Ctrl/Cmd+K` 快速跳转和独立 `workbench.css` / `workbench.js`。数据 JSON、统计口径、旧 URL 与字段不变；`brief.css` 保留但不再加载。
-- 2026-12-23 数据搜索：`shopops/search_index.py` 在 `report` 时从本项目 `docs/data/*.json` 重建索引（870 条）；主界面常驻数据探索区，顶栏与 `Ctrl/Cmd+K` 聚焦该区域，可搜卖家 ID、`housewares`、“高迟到卖家”“人工有限先查哪些订单”并进入对应视图。公开界面不链接其他项目、作品集入口或 `DECISION_BRIEF.md`。
-- 2026-12-24 独立化收尾：顶栏移除 `Project / ShopOps` 外壳；项目作为独立数据产品维护，不设作品集总入口或跨项目链接。
-
+- `analyze` 约 50–60 秒；`workbench.py` 本地重建约 70 秒；`build` 需要 raw CSV。
+- 详情分片按购买日期写，不要再恢复为单月大文件；重跑 `workbench.py` 会清空旧 `details/*.json`。
+- `docs/index.html` 当前只加载 `assets/ops.css` 与 `assets/ops.js`；旧的 `app.js`、`style.css`、`brief.css`、`workbench.css`、`workbench.js`、`search-index.json`、`shopops/search_index.py`、`DECISION_BRIEF.md` 已删除，不要重新引入。
+- 公开页面不链接作品集入口或其他项目；旧 `?focus=&tab=` 命令面板链接不再使用。
+- 卖家页口径与历史主卖家报告不同：卖家页按已签收明细归属，历史报告按主卖家；修改阈值或象限时两处要分开说明。
+- 模型排名优于基线不等于概率校准更好；页面不要显示成个体迟到概率。
+- 自查命令：`py -3 -m shopops test`；本地页面可用 `py -3 -m http.server 8820 --bind 127.0.0.1`（在 `docs` 目录）验证。

@@ -19,33 +19,114 @@ class MonthHelperTests(unittest.TestCase):
         self.assertEqual(_month_index("2017-12") + 1, _month_index("2018-01"))
 
 
-class PublicDecisionCopyTests(unittest.TestCase):
-    def test_landing_question_and_sample_scope(self):
+class PublicWorkbenchCopyTests(unittest.TestCase):
+    def test_workbench_shell_and_assets(self):
         html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
-        self.assertIn("有限人工，应该先查哪些履约订单？", html)
-        self.assertIn("查看容量与误差", html)
-        self.assertIn("7,826 / 96,470", html)
-        self.assertIn("7,661", html)
-        self.assertIn("95,824", html)
-        search = json.loads((ROOT / "docs" / "data" / "search-index.json").read_text(encoding="utf-8"))
-        self.assertGreaterEqual(search["total"], 800)
-        self.assertIn("shopops:topic:high-late-sellers", {row["id"] for row in search["records"]})
-        from shopops.search_index import build_records
-        self.assertEqual(len(build_records(ROOT / "docs" / "data")), search["total"])
+        for text in ["履约排查台", "待查队列", "人工容量", "导出队列 CSV", "卖家档案", "复盘", "方法与数据"]:
+            self.assertIn(text, html)
+        self.assertIn("assets/ops.css", html)
+        self.assertIn("assets/ops.js", html)
+        self.assertNotIn("有限人工，应该先查哪些履约订单？", html)
+        self.assertNotIn("Ctrl K", html)
         self.assertNotIn("DECISION_BRIEF.md", html)
         self.assertNotIn("portfolio.github.io", html)
+        self.assertNotIn("workbench.js", html)
+        self.assertNotIn("app.js", html)
+
+    def test_workbench_js_triage_and_day_shards(self):
+        js = (ROOT / "docs" / "assets" / "ops.js").read_text(encoding="utf-8")
+        self.assertIn("shopops.triage.v1", js)
+        self.assertIn("data/workbench/details/${dayKey}.json", js)
+        self.assertIn("不写回 Olist", js)
+        self.assertNotIn("search-index.json", js)
+
+    def test_workbench_build_keeps_committed_data_when_sources_missing(self):
+        import tempfile
+        from unittest.mock import patch
+
+        from shopops import workbench
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(workbench, "PROCESSED", Path(tmp)):
+                meta = workbench.build_workbench_data()
+        self.assertEqual(meta["window"]["orders"], 32150)
+        self.assertEqual(meta["dataQuality"]["detailFiles"], 151)
 
     def test_model_limitations_and_control_wording(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        brief = (ROOT / "DECISION_BRIEF.md").read_text(encoding="utf-8")
-        for text in [readme, brief]:
-            self.assertIn("0.06248", text)
-            self.assertIn("0.24259", text)
-            self.assertIn("0.05813", text)
-            self.assertIn("0.23435", text)
-            self.assertIn("是否同州", text)
-        self.assertIn("不是校准个体概率", readme)
-        self.assertIn("不能解释为个体迟到概率", brief)
+        for text in ["0.06248", "0.24259", "0.05813", "0.23435", "是否同州", "不是校准个体概率"]:
+            self.assertIn(text, readme)
+        self.assertIn("2018-08", readme)
+        self.assertIn("0.500", readme)
+
+
+class WorkbenchDataTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.meta = json.loads((DOCS / "workbench-meta.json").read_text(encoding="utf-8"))
+        cls.index = json.loads((DOCS / "workbench-index.json").read_text(encoding="utf-8"))
+        cls.sellers = json.loads((DOCS / "workbench-sellers.json").read_text(encoding="utf-8"))["sellers"]
+        cls.schema = cls.index["schema"]
+        cls.rows = [dict(zip(cls.schema, row)) for row in cls.index["rows"]]
+        cls.detail_dir = DOCS / "workbench" / "details"
+
+    def test_queue_contract_and_capacity(self):
+        self.assertEqual(self.meta["window"]["orders"], 32150)
+        self.assertEqual(
+            self.meta["window"]["months"],
+            ["2018-04", "2018-05", "2018-06", "2018-07", "2018-08"],
+        )
+        self.assertEqual(len(self.rows), 32150)
+        self.assertEqual(len({row["id"] for row in self.rows}), 32150)
+        self.assertEqual(self.meta["dataQuality"]["queueLate"], 1936)
+        self.assertAlmostEqual(self.meta["overall"]["auc"], 0.6431, places=3)
+        self.assertAlmostEqual(self.meta["overall"]["top20Capture"], 0.3445, places=4)
+        ordered = sorted(self.rows, key=lambda row: row["risk"], reverse=True)
+        top20 = ordered[: round(len(ordered) * 0.20)]
+        captured = sum(int(row["late"]) for row in top20)
+        self.assertEqual(captured, 667)
+        self.assertAlmostEqual(captured / len(top20), 0.1037, places=3)
+
+    def test_monthly_model_health_exposes_august_degradation(self):
+        by_month = {row["month"]: row for row in self.meta["health"]["monthly"]}
+        aug = by_month["2018-08"]
+        self.assertAlmostEqual(aug["auc"], 0.5001, places=3)
+        self.assertLess(aug["auc"], aug["baselineAuc"])
+        self.assertLess(aug["top20Lift"], 1.0)
+        self.assertAlmostEqual(aug["top20Capture"], 0.1379, places=4)
+        self.assertEqual(self.meta["dataQuality"]["lateMatchesOrders"], True)
+
+    def test_seller_scope_and_order_pairs(self):
+        self.assertEqual(len(self.sellers), 2075)
+        self.assertEqual(len({seller["sellerId"] for seller in self.sellers}), 2075)
+        self.assertEqual(sum(seller["testOrders"] for seller in self.sellers), 32731)
+        self.assertEqual(self.meta["dataQuality"]["sellerOrderPairs"], 32731)
+        self.assertEqual(self.meta["dataQuality"]["multiSellerOrderPairs"], 581)
+        self.assertEqual(self.meta["sellerThresholds"]["activeSellers"], 804)
+        self.assertEqual(self.meta["sellerQuadrants"]["重点治理（规模大·迟到高）"], 48)
+        self.assertAlmostEqual(
+            self.meta["sellerQuadrantGmvShare"]["重点治理（规模大·迟到高）"],
+            0.1504,
+            places=4,
+        )
+        self.assertTrue(all(seller["orderIds"] for seller in self.sellers))
+
+    def test_details_are_day_sharded_and_complete(self):
+        files = sorted(self.detail_dir.glob("*.json"))
+        self.assertEqual(len(files), self.meta["dataQuality"]["detailFiles"])
+        self.assertEqual(len(files), 151)
+        self.assertTrue(all(len(path.stem) == 10 for path in files))
+        total = 0
+        for path in files:
+            total += len(json.loads(path.read_text(encoding="utf-8")))
+        self.assertEqual(total, 32150)
+        top = max(self.rows, key=lambda row: row["risk"])
+        detail_path = self.detail_dir / f"{top['purchaseDate'][:10]}.json"
+        detail = json.loads(detail_path.read_text(encoding="utf-8"))[top["id"]]
+        self.assertEqual(detail["actualLate"], top["late"])
+        self.assertGreater(len(detail["items"]), 0)
+        self.assertIn("sellerHistLateRate", detail)
+        self.assertIn("estimated", detail)
 
 
 @unittest.skipUnless((PROCESSED / "orders_master.parquet").exists(), "processed data not built")

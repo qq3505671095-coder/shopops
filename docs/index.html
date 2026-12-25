@@ -3,233 +3,230 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ShopOps · 电商履约与订单风险分析</title>
-  <meta name="description" content="ShopOps：用 Olist 99,441 笔订单评估履约风险排序的收益、误差和人工容量边界。">
-  <meta property="og:title" content="ShopOps · 电商履约与订单风险分析">
-  <meta property="og:description" content="有限人工容量下，迟到风险排序能覆盖多少迟到单、会带来多少误报？">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23143a56'/%3E%3Cpath d='M14 24h22l-6-6M50 40H28l6 6' stroke='%23f7f3ea' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/style.css">
-  <link rel="stylesheet" href="assets/workbench.css">
+  <title>ShopOps · 履约排查台</title>
+  <meta name="description" content="ShopOps 是有限人工容量下的电商履约排查台：按迟到风险排序查订单、下钻卖家、记录本地排查状态并导出队列。">
+  <meta property="og:title" content="ShopOps · 履约排查台">
+  <meta property="og:description" content="给定人工容量，从 2018-04 至 2018-08 的时间外订单里排出优先核查队列。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231b4d47'/%3E%3Cpath d='M14 22h30M14 32h22M14 42h30' stroke='%23f4f3ef' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='47' cy='22' r='4' fill='%23d7a45b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/ops.css">
 </head>
-<body id="top" data-app="shopops">
-  <header class="topbar">
-    <div class="topbar-inner wrap">
-      <a class="brand" href="#top" aria-label="ShopOps 首页">
-        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#143a56"/><path d="M9 16h16l-4-4M31 24H15l4 4" stroke="#f7f3ea" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31" cy="24" r="2.2" fill="#e2642e"/></svg>
-        <span class="brand-name">ShopOps</span>
-        <span class="brand-sub">履约与订单风险</span>
+<body data-app="shopops">
+  <header class="app-header">
+    <div class="header-inner">
+      <a class="brand" href="#queue" data-view-link="queue" aria-label="ShopOps 履约排查台">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36"><rect width="36" height="36" rx="7"/><path d="M8 12h18M8 18h12M8 24h18"/><circle cx="27" cy="12" r="2.4"/></svg>
+        </span>
+        <span class="brand-text"><strong>ShopOps</strong><small>履约排查台</small></span>
       </a>
-      <div class="topbar-actions">
-        <button class="cmd-trigger" type="button" aria-label="搜索项目中的真实数据"><span>搜索数据</span><kbd>Ctrl K</kbd></button>
-        <a class="gh" href="https://github.com/qq3505671095-coder/shopops" target="_blank" rel="noopener">GitHub ↗</a>
+      <span class="window-chip" id="windowChip">历史回放 · 2018-04—2018-08</span>
+      <div class="header-right">
+        <a class="header-link" href="https://github.com/qq3505671095-coder/shopops" target="_blank" rel="noopener">源代码 ↗</a>
       </div>
     </div>
   </header>
 
-  <div class="wb-shell">
-    <aside class="wb-sidebar" aria-label="分析工作区">
-      <p class="side-label">Explorer</p>
-      <nav class="nav side-nav" aria-label="主导航">
-        <button data-tab="overview" class="active">总览</button>
-        <button data-tab="structure">经营结构</button>
-        <button data-tab="users">用户与复购</button>
-        <button data-tab="delivery">履约与口碑</button>
-        <button data-tab="risk">风险与行动</button>
-        <button data-tab="method">口径说明</button>
-      </nav>
-      <div class="side-context">
-        <h4>分析上下文</h4>
-        <dl>
-          <div><dt>数据集</dt><dd>Olist Brazil</dd></div>
-          <div><dt>订单</dt><dd>99,441</dd></div>
-          <div><dt>卖家</dt><dd>3,095</dd></div>
-          <div><dt>区间</dt><dd>2016–2018</dd></div>
-        </dl>
-      </div>
-      <div class="side-bottom">
-        <a href="https://github.com/qq3505671095-coder/shopops/blob/main/README.md" target="_blank" rel="noopener">口径与复现说明 ↗</a>
-      </div>
-    </aside>
+  <nav class="app-nav" aria-label="主导航">
+    <div class="nav-inner">
+      <button class="nav-tab active" type="button" data-view="queue">排查台</button>
+      <button class="nav-tab" type="button" data-view="sellers">卖家</button>
+      <button class="nav-tab" type="button" data-view="review">复盘</button>
+      <button class="nav-tab" type="button" data-view="method">方法与数据</button>
+      <span class="nav-status">Olist 历史回放，非实时</span>
+    </div>
+  </nav>
+
   <main>
-    <section class="decision-shell">
-      <div class="wrap decision">
-        <div class="decision-main">
-          <p class="decision-code">E-COMMERCE / FULFILLMENT OPS</p>
-          <p class="decision-source">Olist 巴西电商 · 99,441 笔订单 · 2016–2018 公开数据</p>
-          <h1>有限人工，应该先查哪些履约订单？</h1>
-          <p class="decision-answer"><span class="answer-label">结论</span>在时间外测试集上，按原始排序分排查前 20% 订单能覆盖 <strong>34.45% 的迟到单</strong>，但精确率只有 <strong>10.37%</strong>。它可以安排人工排查的先后顺序，不足以支持自动拒单；目前也没有证据证明排查后一定能减少迟到。</p>
-          <div class="decision-actions">
-            <button class="btn primary" data-goto="risk">查看容量与误差</button>
-            <button class="btn" data-goto="delivery">查看迟到关联</button>
+    <section class="view active" id="view-queue" data-view-panel="queue">
+      <div class="queue-layout">
+        <aside class="filter-rail" id="filterRail" aria-label="队列筛选">
+          <div class="rail-intro">
+            <h1>履约排查台</h1>
+            <p>给定人工容量，从 2018-04 至 2018-08 的时间外订单里排出优先核查队列。</p>
           </div>
-        </div>
-        <aside class="decision-board">
-          <div class="board-status"><span>数据状态</span><span class="evidence-badge">排序能力适中</span></div>
-          <dl>
-            <div><dt>适用场景</dt><dd>明确每天可人工检查多少单后，用风险分决定先查谁，并记录误报。</dd></div>
-            <div><dt>使用限制</dt><dd>不能自动惩罚卖家或拒单；被标为高风险的 10 单里，约 9 单并未迟到。</dd></div>
-            <div><dt>待验证</dt><dd>做有容量约束的小范围排查，记录动作、成本与结果，而不是继续只优化 AUC。</dd></div>
-          </dl>
+
+          <div class="rail-section">
+            <label for="filterMonth">时间窗口</label>
+            <select id="filterMonth"></select>
+          </div>
+
+          <div class="rail-section">
+            <div class="rail-label">人工容量</div>
+            <div class="capacity-presets" id="capacityPresets" role="group" aria-label="人工容量快捷比例">
+              <button type="button" data-capacity="1">1%</button>
+              <button type="button" data-capacity="5">5%</button>
+              <button type="button" data-capacity="10">10%</button>
+              <button type="button" data-capacity="20">20%</button>
+            </div>
+            <div class="capacity-custom">
+              <input id="capacityPct" type="number" min="1" max="50" step="1" value="20" inputmode="numeric">
+              <span>%</span>
+              <output id="capacityHint">6,430 单</output>
+            </div>
+          </div>
+
+          <div class="rail-section">
+            <label for="filterState">客户州</label>
+            <select id="filterState"></select>
+          </div>
+          <div class="rail-section">
+            <label for="filterCategory">品类</label>
+            <select id="filterCategory"></select>
+          </div>
+          <div class="rail-section">
+            <label for="filterSeller">卖家</label>
+            <select id="filterSeller"></select>
+          </div>
+          <div class="rail-section">
+            <label for="queueSearch">搜索</label>
+            <input id="queueSearch" type="search" placeholder="订单号、卖家 ID、品类、州" autocomplete="off">
+          </div>
+          <div class="rail-section">
+            <label for="statusFilter">排查状态</label>
+            <select id="statusFilter">
+              <option value="all">全部状态</option>
+              <option value="todo">待核查</option>
+              <option value="contacted">已联系卖家</option>
+              <option value="ignored">无需处理</option>
+            </select>
+          </div>
+
+          <p class="rail-footnote">排序分来自下单时点特征；实际迟到结果只用于回放核对，不参与排序。</p>
+        </aside>
+
+        <section class="queue-main" aria-label="待查队列">
+          <div class="queue-head">
+            <div class="queue-heading">
+              <div class="title-row"><h2>待查队列</h2><span class="count" id="queueCount"></span></div>
+              <p id="queueContext">加载中…</p>
+            </div>
+            <div class="queue-actions">
+              <label class="toggle"><input id="showOutcome" type="checkbox"><span>显示回放结果</span></label>
+              <button class="btn" id="resetFilters" type="button">重置</button>
+              <button class="btn primary" id="exportCsv" type="button">导出队列 CSV</button>
+              <button class="btn mobile-filter-toggle" id="filterToggle" type="button">筛选</button>
+            </div>
+          </div>
+
+          <div class="queue-summary" id="queueSummary"></div>
+          <div class="health-strip" id="healthStrip"></div>
+
+          <div class="table-shell">
+            <table class="data-table queue-table" id="queueTable">
+              <thead>
+                <tr>
+                  <th class="col-rank">#</th>
+                  <th>订单</th>
+                  <th>路线</th>
+                  <th>品类</th>
+                  <th>主卖家</th>
+                  <th class="num">GMV</th>
+                  <th class="num">承诺</th>
+                  <th class="num">排序分</th>
+                  <th class="outcome-col" hidden>回放</th>
+                  <th>排查</th>
+                </tr>
+              </thead>
+              <tbody id="queueBody"></tbody>
+            </table>
+            <div class="empty-state" id="queueEmpty" hidden>当前筛选没有订单。调整时间窗口或清空筛选。</div>
+          </div>
+          <div class="pager" id="queuePager"></div>
+        </section>
+
+        <aside class="detail-panel" id="detailPanel" aria-label="订单详情">
+          <div class="detail-empty" id="detailEmpty">
+            <strong>选择一笔订单</strong>
+            <p>查看时间线、商品明细、卖家历史和本地排查记录。</p>
+          </div>
+          <div class="detail-content" id="detailContent" hidden></div>
         </aside>
       </div>
-      <div class="wrap decision-metrics" aria-label="核心证据">
-        <div class="decision-metric"><b>34.45% 捕获</b><small>排序分最高 top-20% 发现的迟到单占全部迟到单；lift 1.72</small></div>
-        <div class="decision-metric"><b>10.37% 精确率</b><small>高风险清单里真正迟到的比例，约束人工投入</small></div>
-        <div class="decision-metric"><b>AUC 0.643</b><small>时间外测试；卖家历史基线为 0.553</small></div>
-      </div>
-      <p class="wrap decision-footnote"><strong>样本口径</strong>：总迟到率为 8.11%（7,826 / 96,470 已签收订单）；关联分析使用有评价且字段完整的 95,824 单，其中迟到 7,661 单（7.99%）。两者分母不同。</p>
     </section>
-    <section class="hero wrap" hidden aria-hidden="true">
-      <div class="hero-copy">
-        <div class="eyebrow">Olist E-Commerce · 99,441 Orders · 2016–2018</div>
-        <h1>经营背景与服务规模</h1>
-        <p class="lede">从订单明细重建经营指标，检查迟到与评价的条件关联，再用下单时点信息把订单排成人工排查优先级。</p>
-        <div class="hero-actions">
-          <button class="btn primary" data-goto="overview">看经营总览</button>
-          <button class="btn ghost" data-goto="risk">看风险清单</button>
-        </div>
-        <div class="hero-foot" id="heroFoot"></div>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <svg viewBox="0 0 560 470" role="img">
-          <defs>
-            <linearGradient id="soBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#173f5c"/><stop offset="1" stop-color="#0b2236"/></linearGradient>
-            <linearGradient id="soLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7fb4c9"/><stop offset="0.62" stop-color="#7fb4c9"/><stop offset="0.63" stop-color="#ff9a6a"/><stop offset="1" stop-color="#ff9a6a"/></linearGradient>
-            <filter id="soShadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#03101c" flood-opacity="0.4"/></filter>
-          </defs>
-          <rect width="560" height="470" rx="28" fill="url(#soBg)"/>
-          <text x="24" y="340" font-family="Georgia, serif" font-style="italic" font-size="160" fill="#ffffff" opacity="0.035">OPS</text>
-          <g opacity="0.16" fill="#9bc3d4">
-            <circle cx="44" cy="80" r="1.4"/><circle cx="84" cy="80" r="1.4"/><circle cx="124" cy="80" r="1.4"/><circle cx="164" cy="80" r="1.4"/><circle cx="204" cy="80" r="1.4"/><circle cx="244" cy="80" r="1.4"/><circle cx="284" cy="80" r="1.4"/><circle cx="324" cy="80" r="1.4"/><circle cx="364" cy="80" r="1.4"/><circle cx="404" cy="80" r="1.4"/><circle cx="444" cy="80" r="1.4"/><circle cx="484" cy="80" r="1.4"/><circle cx="524" cy="80" r="1.4"/>
-          </g>
-          <g font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif">
-            <rect x="28" y="24" width="238" height="32" rx="16" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.14"/>
-            <circle cx="46" cy="40" r="4" fill="#ff9a6a"/>
-            <text x="58" y="44" font-size="11.5" fill="#f7f3ea" opacity="0.9">一笔订单的旅程 · 2016–2018</text>
-            <rect x="330" y="24" width="202" height="32" rx="16" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.14"/>
-            <text x="431" y="44" font-size="11.5" fill="#f7f3ea" opacity="0.9" text-anchor="middle">99,441 orders · 3,095 sellers</text>
-          </g>
-          <path d="M64 222 C 120 160, 200 160, 252 222 S 384 284, 496 222" fill="none" stroke="url(#soLine)" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 11"/>
-          <path d="M64 222 C 120 160, 200 160, 252 222 S 384 284, 496 222" fill="none" stroke="url(#soLine)" stroke-width="1.3" opacity="0.5"/>
-          <g filter="url(#soShadow)">
-            <circle cx="64" cy="222" r="16" fill="#0f2e46" stroke="#9bc3d4" stroke-width="2.5"/><circle cx="64" cy="222" r="6" fill="#9bc3d4"/>
-            <circle cx="252" cy="222" r="16" fill="#0f2e46" stroke="#9bc3d4" stroke-width="2.5"/><circle cx="252" cy="222" r="6" fill="#9bc3d4"/>
-            <circle cx="496" cy="222" r="16" fill="#3a1c12" stroke="#ff9a6a" stroke-width="2.5"/><circle cx="496" cy="222" r="6" fill="#ff9a6a"/>
-          </g>
-          <g font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" fill="#f7f3ea">
-            <text x="64" y="270" text-anchor="middle" font-size="11" opacity="0.65">下单</text>
-            <text x="64" y="192" text-anchor="middle" font-size="16" font-weight="700">99,441</text>
-            <text x="158" y="170" text-anchor="middle" font-size="11" opacity="0.65">承诺送达</text>
-            <text x="158" y="190" text-anchor="middle" font-size="15" font-weight="700">23.8 天</text>
-            <text x="252" y="270" text-anchor="middle" font-size="11" opacity="0.65">实际签收</text>
-            <text x="252" y="192" text-anchor="middle" font-size="16" font-weight="700">12.6 天</text>
-            <text x="390" y="164" text-anchor="middle" font-size="11" opacity="0.65">迟到 8.11%</text>
-            <text x="390" y="184" text-anchor="middle" font-size="15" font-weight="700" fill="#ffb493">评分 2.57</text>
-            <text x="496" y="270" text-anchor="middle" font-size="11" opacity="0.65">评价</text>
-            <text x="496" y="192" text-anchor="middle" font-size="16" font-weight="700">4.16 分</text>
-          </g>
-          <g font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif">
-            <rect x="34" y="330" width="232" height="96" rx="16" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.12"/>
-            <text x="52" y="356" font-size="11" fill="#f7f3ea" opacity="0.62">迟到订单 vs 准时订单</text>
-            <text x="52" y="388" font-size="26" font-weight="700" fill="#f7f3ea" font-family="Georgia, serif">−1.69 分</text>
-            <text x="52" y="410" font-size="10.5" fill="#f7f3ea" opacity="0.62">控制 10 类因素后的评分差 · 1–2 星概率 +44pp</text>
-            <rect x="282" y="330" width="250" height="96" rx="16" fill="#e2642e" fill-opacity="0.92"/>
-            <text x="300" y="356" font-size="11" fill="#2a1007" opacity="0.75">迟到风险模型 · 只看下单时信息</text>
-            <text x="300" y="388" font-size="26" font-weight="700" fill="#28120a" font-family="Georgia, serif">34.4%</text>
-            <text x="300" y="410" font-size="10.5" fill="#2a1007" opacity="0.8">top-20% 高风险订单捕获的迟到单占比 · AUC 0.64</text>
-          </g>
-        </svg>
+
+    <section class="view" id="view-sellers" data-view-panel="sellers" hidden>
+      <div class="sellers-layout">
+        <section class="seller-list-pane" aria-label="卖家列表">
+          <div class="page-heading">
+            <div>
+              <h1>卖家档案</h1>
+              <p>按已签收订单明细归属统计；一个订单有多个卖家时会分别计入。时间外窗口内共 2,075 个卖家。</p>
+            </div>
+          </div>
+          <div class="seller-tools">
+            <input id="sellerSearch" type="search" placeholder="搜索 seller_id、州或品类" autocomplete="off">
+            <select id="sellerState"><option value="all">全部卖家州</option></select>
+            <select id="sellerSort">
+              <option value="testOrders">按窗口订单数</option>
+              <option value="testLateRate">按窗口迟到率</option>
+              <option value="testGmv">按窗口 GMV</option>
+              <option value="orders">按历史已签收数</option>
+            </select>
+          </div>
+          <div class="table-shell">
+            <table class="data-table seller-table">
+              <thead>
+                <tr>
+                  <th>卖家</th>
+                  <th>州</th>
+                  <th class="num">窗口订单</th>
+                  <th class="num">窗口迟到率</th>
+                  <th class="num">历史评分</th>
+                  <th class="num">历史已签收</th>
+                  <th>分层</th>
+                </tr>
+              </thead>
+              <tbody id="sellerBody"></tbody>
+            </table>
+            <div class="empty-state" id="sellerEmpty" hidden>没有匹配的卖家。</div>
+          </div>
+          <div class="pager" id="sellerPager"></div>
+        </section>
+        <aside class="seller-detail" id="sellerDetail" aria-label="卖家详情">
+          <div class="detail-empty"><strong>选择一个卖家</strong><p>查看规模、履约、品类、月度变化和该卖家的待查订单。</p></div>
+        </aside>
       </div>
     </section>
 
-    <section class="stats wrap" id="statStrip" aria-label="核心指标"></section>
-    <section class="highlights wrap" id="highlights" aria-label="核心发现"></section>
-
-    <section class="wb-explorer wrap" id="wbExplorer" aria-label="搜索项目数据"></section>
-    <section class="workspace wrap" id="workspace">
-      <div class="section-head">
-        <div>
-          <div class="eyebrow" id="paneKicker">WORKSPACE</div>
-          <h2 id="paneTitle">经营总览</h2>
+    <section class="view" id="view-review" data-view-panel="review" hidden>
+      <div class="review-wrap">
+        <div class="page-heading">
+          <div>
+            <h1>复盘</h1>
+            <p>模型健康、经营背景与履约关联。这里看整体是否值得继续用，具体订单判断回到排查台。</p>
+          </div>
         </div>
-        <div class="pane-hint" id="paneHint">从经营基本面到履约体验，再到可以执行的订单风险清单。</div>
+        <div class="segmented" id="reviewTabs" role="tablist" aria-label="复盘视图">
+          <button type="button" class="active" data-review="health" role="tab">模型健康</button>
+          <button type="button" data-review="business" role="tab">经营与履约</button>
+          <button type="button" data-review="users" role="tab">用户与复购</button>
+        </div>
+        <div id="reviewContent" class="review-content"></div>
       </div>
+    </section>
 
-      <div class="pane active" id="pane-overview">
-        <div class="overview-grid">
-          <div class="card chart-card"><div class="card-title"><h3>月度 GMV 与迟到率</h3><span class="sub">2016-09 至 2018-10 · 浅色为不完整月</span></div><div id="monthlyChart"></div><div class="legend"><span><i class="sq" style="background:var(--navy2)"></i>GMV（左轴）</span><span><i class="ln" style="background:var(--orange)"></i>迟到率（右轴）</span><span>灰色柱 = 不完整月</span></div></div>
-          <div class="card"><div class="card-title"><h3>订单漏斗</h3><span class="sub">从全部订单到可评价订单</span></div><div id="orderFunnel"></div><div id="reviewPills" class="pills"></div></div>
+    <section class="view" id="view-method" data-view-panel="method" hidden>
+      <div class="method-wrap">
+        <div class="page-heading">
+          <div>
+            <h1>方法与数据</h1>
+            <p>这个工具做什么、每个字段怎么定义，以及哪些结论不能从这里推出。</p>
+          </div>
         </div>
-        <div class="card">
-          <div class="card-title"><h3>你该先看的三个事实</h3><span class="sub">从数据到行动</span></div>
-          <div id="overviewFacts" class="facts"></div>
-        </div>
-      </div>
-
-      <div class="pane" id="pane-structure">
-        <div class="two-col">
-          <div class="card"><div class="card-title"><h3>品类：谁贡献 GMV，谁在拖后腿</h3><span class="sub">Top 15 + 其他</span></div><div id="categoryChart"></div></div>
-          <div class="card"><div class="card-title"><h3>州：需求集中在哪里</h3><span class="sub">按订单量 · Top 15 + 其他</span></div><div id="stateChart"></div></div>
-        </div>
-        <div class="two-col">
-          <div class="card"><div class="card-title"><h3>卖家规模 × 迟到率</h3><span class="sub">≥20 单活跃卖家 · 气泡大小 = GMV</span></div><div id="sellerScatter"></div><div class="legend" id="sellerLegend"></div></div>
-          <div class="card"><div class="card-title"><h3>重点治理清单</h3><span class="sub">高规模 × 高迟到（Top 10）</span></div><div id="sellerTable"></div><p class="small-note" id="sellerNote"></p></div>
-        </div>
-      </div>
-
-      <div class="pane" id="pane-users">
-        <div class="two-col users-col">
-          <div class="card"><div class="card-title"><h3>首购月队列留存</h3><span class="sub">按首购月分组 · 后续每月的回购客户占比</span></div><div id="cohortHeatmap"></div><p class="small-note">Olist 是低复购市场：整体复购率约 3.12%，留存单元格数值很小是数据事实，不代表计算错误。颜色越深 = 留存越高。</p></div>
-          <div class="card"><div class="card-title"><h3>RFM 分层</h3><span class="sub">R / F / M 各五分位 · 5 = 最好</span></div><div id="rfmTable"></div><p class="small-note">由于绝大多数客户只买一次，F 分主要集中在 1 分；RFM 在这里更多用于识别少量复购客户与高客单新客，而不是做大规模会员运营。</p></div>
-        </div>
-      </div>
-
-      <div class="pane" id="pane-delivery">
-        <div class="two-col">
-          <div class="card"><div class="card-title"><h3>迟到与评分相差多少？</h3><span class="sub">条件关联 · 描述差 / 回归调整 / 倾向分层</span></div><div id="effectChart"></div><div id="effectCards" class="pills"></div><p class="small-note" id="deliveryNote"></p></div>
-          <div class="card"><div class="card-title"><h3>迟到订单画像</h3><span class="sub">迟到 vs 准时</span></div><div id="deliveryProfile" class="profile-grid"></div></div>
-        </div>
-        <div class="two-col">
-          <div class="card"><div class="card-title"><h3>品类体验：迟到率 vs 评分</h3><span class="sub">按订单量 Top 12 品类</span></div><div id="catExperience"></div></div>
-          <div class="card"><div class="card-title"><h3>州履约体验</h3><span class="sub">按订单量 Top 12 州</span></div><div id="stateExperience"></div></div>
-        </div>
-      </div>
-
-      <div class="pane" id="pane-risk">
-        <div class="two-col">
-          <div class="card"><div class="card-title"><h3>模型 vs 简单基线</h3><span class="sub">时间外测试集 · 2018-04 之后</span></div><div id="modelCompare"></div><div id="riskCards" class="pills"></div><p class="small-note">AUC 衡量排序能力，模型优于卖家历史基线；Brier 0.0625、log loss 0.2426 则差于基线的 0.0581、0.2344。它优化的是有限容量下的排序，不是概率校准。只用于人工排查优先级，不是自动拒单。</p></div>
-          <div class="card"><div class="card-title"><h3>只排查 top-K，能覆盖多少迟到单？</h3><span class="sub">测试集 · 按 0–1 原始排序分从高到低</span></div><div id="topkChart"></div><div id="topkTable"></div></div>
-        </div>
-        <div class="two-col">
-          <div class="card"><div class="card-title"><h3>风险十分位：排序有没有区分度</h3><span class="sub">第 1 组 = 原始排序分最高</span></div><div id="decileChart"></div></div>
-          <div class="card"><div class="card-title"><h3>模型在看什么？</h3><span class="sub">LightGBM gain importance · Top 8</span></div><div id="importanceChart"></div></div>
-        </div>
-        <div class="card">
-          <div class="card-title"><h3>运营动作清单（信号 → 动作 → 负责人 → 观察指标）</h3><span class="sub">把模型输出变成日常动作</span></div>
-          <div id="actionPlaybook" class="playbook"></div>
-        </div>
-        <div class="card">
-          <div class="card-title"><h3>回溯清单 · 2018-08 排序分最高的 20 单</h3><span class="sub" id="watchSub"></span></div>
-          <div id="watchlist"></div>
-          <p class="small-note">这是 2018-08 的回溯演示。排序列显示 0–1 原始排序分，未作概率校准，不可解释为个体迟到概率；“实际迟到”仅用于核对，不是运营时可见的信息。</p>
-        </div>
-      </div>
-
-      <div class="pane" id="pane-method">
-        <div id="methodContent"></div>
+        <div id="methodContent" class="method-content"></div>
       </div>
     </section>
   </main>
-  </div>
 
-  <footer>
-    <div class="foot wrap">
-      <div>ShopOps · 数据：<a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce" target="_blank" rel="noopener">Olist Brazilian E-Commerce Public Dataset</a>（CC BY-NC-SA 4.0 · 非商业数据展示）</div>
-      <div><a href="https://github.com/qq3505671095-coder/shopops" target="_blank" rel="noopener">源代码与复现说明 ↗</a> &nbsp;·&nbsp; 林存哲 · 2026</div>
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <span>ShopOps · 数据：Olist Brazilian E-Commerce Public Dataset（CC BY-NC-SA 4.0）· 非商业历史回放</span>
+      <a href="https://github.com/qq3505671095-coder/shopops/blob/main/README.md" target="_blank" rel="noopener">复现说明 ↗</a>
     </div>
   </footer>
-  <div id="tooltip" class="tooltip" aria-hidden="true"></div>
-  <script src="assets/app.js"></script>
-  <script src="assets/workbench.js"></script>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="assets/ops.js"></script>
 </body>
 </html>

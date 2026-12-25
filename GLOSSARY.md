@@ -1,6 +1,6 @@
 # ShopOps
 
-ShopOps 是一个面向电商履约与人工排查容量的公开数据案例。它用订单级结果评估风险排序能支持什么决定，以及哪些结论不能从观察性数据中推出。
+ShopOps 是有限人工容量下的电商履约风险排查台。它把时间外订单按迟到风险排序，支持订单与卖家下钻、本地排查记录和队列导出；它不自动拒单、不处罚卖家，也不把观察性关联写成因果结论。
 
 ## 订单与经营口径
 
@@ -11,6 +11,14 @@ _Avoid_: Transaction, deal
 **Order Item**：
 **Order** 中的一行商品明细，包含商品价格、运费、卖家和商品属性。
 _Avoid_: Package, shipment line
+
+**Seller Order Pair**：
+一个 **Order** 与其中一个 **Order Item** 所属卖家的组合；同一订单有多个卖家时分别计入。
+_Avoid_: Order as seller count, platform seller GMV
+
+**Main Seller**：
+订单级分析中用于代表该订单的主卖家字段；旧的主卖家象限报告使用它，不等同于 **Seller Order Pair**。
+_Avoid_: All sellers in order
 
 **Valid GMV**：
 所有状态不为 canceled 或 unavailable 的 **Order** 中，**Order Item** 价格与运费之和，以巴西雷亚尔计。
@@ -49,7 +57,7 @@ _Avoid_: Review risk, bad review score as a continuous measure
 ## 卖家治理
 
 **Active Seller**：
-在分析的已签收订单中累计至少 20 单的主卖家。
+在卖家档案中，累计至少 20 个已签收 **Seller Order Pair** 的卖家。旧的主卖家分析使用另一套分母，不能与卖家档案直接混用。
 _Avoid_: All sellers, shortlisted seller
 
 **High-scale High-late Seller**：
@@ -61,6 +69,10 @@ _Avoid_: Bad seller, fraudulent seller
 **Late-risk Score**：
 模型在下单时点对一个 **Order** 给出的 0–1 未校准输出，只用于排序而不是自动判定或个体概率解释。
 _Avoid_: Late probability as a guarantee, default risk
+
+**Review Queue**：
+在时间外窗口中按 **Late-risk Score** 从高到低排序，并按 **Review Capacity** 截取的前若干订单。
+_Avoid_: Real-time queue, automatic rejection list
 
 **Review Capacity**：
 运营人员在给定周期内实际能够人工检查的订单数量或比例。
@@ -81,3 +93,7 @@ _Avoid_: Coverage when referring to precision, sensitivity without defining popu
 **Lift**：
 **Top-K Precision** 相对于测试集整体迟到率的倍数。
 _Avoid_: Uplift, incremental effect
+
+**Triage Status**：
+运营人员在当前浏览器本地记录的排查状态：待核查、已联系卖家、无需处理；它不写回 Olist，也不代表真实干预效果。
+_Avoid_: Intervention outcome, production workflow status
