@@ -1,6 +1,6 @@
 # ShopOps：Olist 电商经营与履约运营分析报告
 
-生成日期：2026-12-25 · 在线看板：https://qq3505671095-coder.github.io/shopops/
+生成日期：2026-12-26 · 在线看板：https://qq3505671095-coder.github.io/shopops/
 
 ## 一页摘要
 

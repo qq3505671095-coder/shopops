@@ -54,3 +54,4 @@ py -3 -m shopops test
 - 卖家页口径与历史主卖家报告不同：卖家页按已签收明细归属，历史报告按主卖家；修改阈值或象限时两处要分开说明。
 - 模型排名优于基线不等于概率校准更好；页面不要显示成个体迟到概率。
 - 自查命令：`py -3 -m shopops test`；本地页面可用 `py -3 -m http.server 8820 --bind 127.0.0.1`（在 `docs` 目录）验证。
+- 2026-12-26 新增：`shopops/diagnostics.py` 生成 `docs/data/risk_diagnostics.json`（2018-08 漂移归因：`estimated_days` 从 24.68 天骤降至 15.19 天，SMD −1.113 / PSI 1.447；月度滚动 L2 Logistic AUC 0.6989 / 8 月 0.6060，但 Brier/LL 仍差于基线，未过双门槛，故保留现行默认 `lgb_static_raw`）。排查台新增本地排查 JSON 导出/导入与复盘快照 JSON 导出；`verify.yml` 已加生成物 drift 校验。

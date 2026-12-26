@@ -15,6 +15,7 @@
     detailsCache: new Map(),
     detailsLoading: new Map(),
     reviewData: null,
+    diagnostics: null,
     view: "queue",
     reviewTab: "health",
     selectedOrderId: null,
@@ -774,13 +775,15 @@
 
   async function ensureReviewData() {
     if (state.reviewData) return state.reviewData;
-    const [meta, monthly, users, delivery, risk] = await Promise.all([
+    const [meta, monthly, users, delivery, risk, diagnostics] = await Promise.all([
       fetchJson("data/meta.json"),
       fetchJson("data/monthly.json"),
       fetchJson("data/users.json"),
       fetchJson("data/delivery.json"),
       fetchJson("data/risk.json"),
+      fetchJson("data/risk_diagnostics.json").catch(() => null),
     ]);
+    state.diagnostics = diagnostics;
     state.reviewData = { meta, monthly, users, delivery, risk };
     return state.reviewData;
   }
@@ -862,6 +865,7 @@
           </tr>`;
         })
         .join("");
+      const diagHtml = renderDiagnosticsBlocks();
       host.innerHTML = `
         <div class="insight-line warn"><strong>全窗口 AUC ${esc(fmtNum(overall.auc, 3))} 掩盖了月份差异。</strong> 2018-08 AUC 为 ${esc(fmtNum(aug.auc, 3))}，低于卖家历史基线 ${esc(fmtNum(aug.baselineAuc, 3))}；top-20% 捕获 ${esc(fmtPct(aug.top20Capture))}，Lift ${esc(fmtNum(aug.top20Lift, 2))}。模型需要按月监控，不能把一次时间外验证当成长期有效。</div>
         <div class="section-block">
@@ -878,7 +882,7 @@
               </tbody>
             </table>
           </div>
-        </div>`;
+        </div>${diagHtml}`;
     } else if (state.reviewTab === "business") {
       const kpi = state.reviewData.meta.kpi;
       const reg = state.reviewData.delivery.regression;
@@ -1032,6 +1036,168 @@
     }
   }
 
+  function renderDiagnosticsBlocks() {
+    const diag = state.diagnostics;
+    if (!diag) return "";
+    const compRows = (diag.comparison || [])
+      .map((c) => {
+        const g = c.dual_gate || {};
+        const gateTag = c.is_default
+          ? '<span class="status-pill todo">现行默认</span>'
+          : c.id === "baseline_seller_history"
+            ? '<span class="status-pill todo">基线</span>'
+            : g.passes
+              ? '<span class="status-pill contacted">双门槛通过</span>'
+              : '<span class="status-pill ignored">未过双门槛</span>';
+        return `<tr>
+          <td>${esc(c.label)}</td>
+          <td class="num">${esc(fmtNum(c.overall.auc, 4))}</td>
+          <td class="num">${esc(fmtPct(c.overall.top20_capture))}</td>
+          <td class="num">${esc(fmtNum(c.overall.brier, 5))}</td>
+          <td class="num">${esc(fmtNum(c.overall.log_loss, 5))}</td>
+          <td class="num ${c.aug.auc < 0.52 ? "bad" : ""}">${esc(fmtNum(c.aug.auc, 4))}</td>
+          <td class="num">${esc(fmtNum(c.aug.top20_lift, 2))}</td>
+          <td>${gateTag}</td>
+        </tr>`;
+      })
+      .join("");
+    const driftRows = (diag.feature_drift_aug_vs_train || [])
+      .map(
+        (r) => `<tr>
+          <td>${esc(r.label)} <span class="note">(${esc(r.feature)})</span></td>
+          <td class="num">${esc(fmtNum(r.train_mean, 3))}</td>
+          <td class="num">${esc(fmtNum(r.prev_window_mean, 3))}</td>
+          <td class="num">${esc(fmtNum(r.aug_mean, 3))}</td>
+          <td class="num ${Math.abs(r.smd_aug_vs_train || 0) >= 0.2 ? "bad" : ""}">${esc(fmtNum(r.smd_aug_vs_train, 3))}</td>
+          <td class="num ${(r.psi_aug_vs_train || 0) >= 0.1 ? "bad" : ""}">${esc(fmtNum(r.psi_aug_vs_train, 4))}</td>
+        </tr>`
+      )
+      .join("");
+    const monthDriftRows = (diag.monthly_drift || [])
+      .map(
+        (m) => `<tr>
+          <td>${esc(m.month)}</td>
+          <td class="num">${esc(fmtPct(m.late_rate))}</td>
+          <td class="num">${esc(fmtNum(m.mean_pred, 3))}</td>
+          <td class="num ${m.pred_over_actual > 1.5 ? "bad" : ""}">${esc(fmtNum(m.pred_over_actual, 2))}×</td>
+          <td class="num">${esc(fmtNum(m.mean_estimated_days, 1))} 天</td>
+          <td class="num">${esc(fmtNum(m.mean_actual_days, 1))} 天</td>
+          <td class="num">${esc(fmtPct(m.new_seller_share))}</td>
+          <td class="num">${esc(fmtPct(m.same_state_share))}</td>
+        </tr>`
+      )
+      .join("");
+    return `
+      <div class="section-block">
+        <div class="section-block-head"><h2>滚动重训与校准对照（双门槛）</h2><p>${esc(diag.dual_gate_rule || "")}</p></div>
+        <div class="section-block-body" style="overflow-x:auto">
+          <div class="insight-line ${diag.switch_recommended ? "" : "warn"}" style="margin-bottom:10px">${diag.switch_recommended ? "存在候选方案同时满足双门槛；仍需新增 ADR 后再评估是否切换排查台默认排序分。" : "目前无候选方案同时满足双门槛，排查台继续保留现行默认排序分与未校准警告，以下结果仅供复盘对照。"}</div>
+          <table class="review-table">
+            <thead><tr><th>方案</th><th class="num">全窗口 AUC</th><th class="num">top-20% 捕获</th><th class="num">Brier</th><th class="num">Log loss</th><th class="num">2018-08 AUC</th><th class="num">2018-08 Lift</th><th>状态</th></tr></thead>
+            <tbody>${compRows}</tbody>
+          </table>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="section-block">
+          <div class="section-block-head"><h2>月度预测与履约漂移</h2><p>对比预测均值与实际迟到率、承诺时长与实际签收时长。</p></div>
+          <div class="section-block-body" style="overflow-x:auto">
+            <table class="review-table">
+              <thead><tr><th>月份</th><th class="num">迟到率</th><th class="num">预测均值</th><th class="num">高估倍数</th><th class="num">承诺</th><th class="num">实际</th><th class="num">新卖家</th><th class="num">同州</th></tr></thead>
+              <tbody>${monthDriftRows}</tbody>
+            </table>
+          </div>
+        </div>
+        <div class="section-block">
+          <div class="section-block-head"><h2>2018-08 vs 训练集特征偏移</h2><p>按 |SMD| 排序；PSI ≥ 0.1 通常提示分布明显变化。</p></div>
+          <div class="section-block-body" style="overflow-x:auto">
+            <table class="review-table">
+              <thead><tr><th>特征</th><th class="num">训练集</th><th class="num">04–07</th><th class="num">08</th><th class="num">SMD</th><th class="num">PSI</th></tr></thead>
+              <tbody>${driftRows}</tbody>
+            </table>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function downloadJson(filename, payload) {
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+  }
+
+  function exportTriageJson() {
+    const entries = Object.entries(state.triage || {});
+    downloadJson(`shopops-triage-${new Date().toISOString().slice(0, 10)}.json`, {
+      schema: "shopops.triage.v1",
+      exportedAt: new Date().toISOString(),
+      window: state.meta?.window?.months || [],
+      count: entries.length,
+      items: state.triage || {},
+    });
+    showToast(`已导出 ${fmtInt(entries.length)} 条本地排查记录`);
+  }
+
+  function importTriageJson(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || "{}"));
+        const map = parsed && typeof parsed.items === "object" && !Array.isArray(parsed.items) ? parsed.items : parsed;
+        if (!map || typeof map !== "object" || Array.isArray(map)) throw new Error("JSON 结构不正确");
+        let imported = 0;
+        for (const [orderId, rec] of Object.entries(map)) {
+          if (!state.rowById.has(orderId) || !rec || typeof rec !== "object") continue;
+          const status = ["todo", "contacted", "ignored"].includes(rec.status) ? rec.status : "todo";
+          const note = typeof rec.note === "string" ? rec.note.slice(0, 500) : "";
+          const updated = typeof rec.updated === "string" ? rec.updated : new Date().toISOString();
+          const cur = state.triage[orderId];
+          if (!cur || !cur.updated || updated >= cur.updated) {
+            state.triage[orderId] = { status, note, updated };
+            imported += 1;
+          }
+        }
+        saveTriage();
+        renderQueue();
+        if (state.selectedOrderId) selectOrder(state.selectedOrderId);
+        showToast(`已合并导入 ${fmtInt(imported)} 条排查记录`);
+      } catch (err) {
+        showToast(`导入失败：${err.message}`);
+      }
+    };
+    reader.readAsText(file, "utf-8");
+  }
+
+  function exportReviewSnapshot() {
+    const counts = { todo: 0, contacted: 0, ignored: 0 };
+    for (const row of state.rows) {
+      const st = getTriage(row.id).status;
+      counts[st] = (counts[st] || 0) + 1;
+    }
+    downloadJson(`shopops-review-snapshot-${new Date().toISOString().slice(0, 10)}.json`, {
+      schema: "shopops.review_snapshot.v1",
+      exportedAt: new Date().toISOString(),
+      filters: { ...state.filters },
+      triageSummary: counts,
+      health: state.meta?.health || null,
+      diagnosticsSummary: state.diagnostics
+        ? {
+            switchRecommended: state.diagnostics.switch_recommended,
+            defaultKept: state.diagnostics.default_kept,
+            rule: state.diagnostics.dual_gate_rule,
+          }
+        : null,
+    });
+    showToast("已导出复盘快照 JSON");
+  }
+
   function exportCsv() {
     const queue = state.queue || [];
     if (!queue.length) {
@@ -1160,6 +1326,12 @@
     });
     $("#resetFilters").addEventListener("click", resetFilters);
     $("#exportCsv").addEventListener("click", exportCsv);
+    $("#exportTriageJson")?.addEventListener("click", exportTriageJson);
+    $("#importTriageJson")?.addEventListener("change", (event) => {
+      importTriageJson(event.target.files?.[0]);
+      event.target.value = "";
+    });
+    $("#exportReviewSnapshot")?.addEventListener("click", exportReviewSnapshot);
     $("#showOutcome").addEventListener("change", (event) => {
       state.showOutcome = event.target.checked;
       renderQueueTable();

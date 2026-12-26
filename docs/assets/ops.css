@@ -583,3 +583,6 @@ a:hover { text-decoration: underline; }
     animation-duration: 0.01ms !important;
   }
 }
+
+.file-btn { display: inline-flex; align-items: center; cursor: pointer; }
+.review-table td.bad { color: var(--danger); font-weight: 650; }

@@ -102,6 +102,8 @@
             </div>
             <div class="queue-actions">
               <label class="toggle"><input id="showOutcome" type="checkbox"><span>显示回放结果</span></label>
+              <button class="btn" id="exportTriageJson" type="button">导出排查 JSON</button>
+              <label class="btn file-btn">导入排查 JSON<input id="importTriageJson" type="file" accept="application/json,.json" hidden></label>
               <button class="btn" id="resetFilters" type="button">重置</button>
               <button class="btn primary" id="exportCsv" type="button">导出队列 CSV</button>
               <button class="btn mobile-filter-toggle" id="filterToggle" type="button">筛选</button>
@@ -194,6 +196,9 @@
           <div>
             <h1>复盘</h1>
             <p>模型健康、经营背景与履约关联。这里看整体是否值得继续用，具体订单判断回到排查台。</p>
+          </div>
+          <div class="queue-actions">
+            <button class="btn" id="exportReviewSnapshot" type="button">导出复盘快照 .json</button>
           </div>
         </div>
         <div class="segmented" id="reviewTabs" role="tablist" aria-label="复盘视图">

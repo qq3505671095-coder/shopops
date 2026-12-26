@@ -38,6 +38,10 @@ class PublicWorkbenchCopyTests(unittest.TestCase):
         self.assertIn("shopops.triage.v1", js)
         self.assertIn("data/workbench/details/${dayKey}.json", js)
         self.assertIn("不写回 Olist", js)
+        self.assertIn("exportTriageJson", js)
+        self.assertIn("importTriageJson", js)
+        self.assertIn("exportReviewSnapshot", js)
+        self.assertIn("renderDiagnosticsBlocks", js)
         self.assertNotIn("search-index.json", js)
 
     def test_workbench_build_keeps_committed_data_when_sources_missing(self):
@@ -204,6 +208,11 @@ class ShopOpsDataTests(unittest.TestCase):
         self.assertEqual(len(checks), 15)
         for name, c in checks.items():
             self.assertGreater(c["rows"], 0, name)
+        diag = json.loads((DOCS / "risk_diagnostics.json").read_text(encoding="utf-8"))
+        self.assertFalse(diag["switch_recommended"])
+        self.assertEqual(len(diag["comparison"]), 8)
+        self.assertEqual(len(diag["monthly_drift"]), 5)
+        self.assertGreater(abs(diag["feature_drift_aug_vs_train"][0]["smd_aug_vs_train"]), 1.0)
 
 
 if __name__ == "__main__":

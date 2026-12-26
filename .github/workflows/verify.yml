@@ -17,3 +17,7 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Rebuild report and site data (reuse committed workbench shards when source tables are absent)
         run: python -m shopops report
+      - name: Verify generated artifacts match committed outputs
+        run: |
+          git diff --stat
+          git diff --exit-code -- README.md reports docs/data/*.json docs/data/workbench-meta.json
